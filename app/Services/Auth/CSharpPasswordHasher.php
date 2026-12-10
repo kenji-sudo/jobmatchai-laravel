@@ -38,6 +38,9 @@ final class CSharpPasswordHasher
         if ($bytes === false || strlen($bytes) !== 1 + self::SALT + self::LENGTH || $bytes[0] !== self::VERSION) {
             return false;
         }
+        if ($password === '') {
+            return false; // libsodium refuses empty input; an empty password never matches.
+        }
         $salt = substr($bytes, 1, self::SALT);
 
         return hash_equals(substr($bytes, 1 + self::SALT), $this->derive($password, $salt));

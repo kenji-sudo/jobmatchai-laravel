@@ -43,7 +43,7 @@ class EmployerController extends Controller
     {
         $company = $this->ownCompany();
         $data = Validator::make($request->all(), [
-            'CompanyName' => ['required', 'string', 'max:80'],
+            'CompanyName' => ['required', 'string', 'max:80', new \App\Rules\CompanyName],
             'Industry' => ['required', 'string', 'max:80', function ($attr, $value, $fail) {
                 if (! in_array(mb_strtolower(trim((string) $value)), array_map('mb_strtolower', Industries::ALL), true)) {
                     $fail('Choose an industry from the list.');

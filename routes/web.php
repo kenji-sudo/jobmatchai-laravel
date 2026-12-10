@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\AcademicRecordsController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\CareerCenterController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SampleDataController;
+use App\Http\Controllers\SkillCatalogController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\WorkflowController;
 use Illuminate\Support\Facades\Route;
@@ -140,6 +144,19 @@ Route::middleware(['role:Admin,PlacementOfficer', 'throttle:workflow'])->group(f
     Route::get('/staff/activity', [StaffController::class, 'activity']);
     Route::get('/staff/operations', [StaffController::class, 'operations']);
     Route::post('/staff/operations/screen', [StaffController::class, 'screen'])->middleware('throttle:chat');
+    Route::get('/staff/encode', [CareerCenterController::class, 'index']);
+    Route::post('/staff/encode/company', [CareerCenterController::class, 'addCompany']);
+    Route::post('/staff/encode/job', [CareerCenterController::class, 'addJob']);
+    Route::get('/staff/skills', [SkillCatalogController::class, 'index']);
+    Route::post('/staff/skills', [SkillCatalogController::class, 'add']);
+    Route::post('/staff/skills/starter', [SkillCatalogController::class, 'starter']);
+    Route::post('/staff/skills/{id}/edit', [SkillCatalogController::class, 'edit'])->whereUuid('id');
+    Route::post('/staff/skills/{id}/remove', [SkillCatalogController::class, 'remove'])->whereUuid('id');
+    Route::get('/staff/academic-records', [AcademicRecordsController::class, 'index']);
+    Route::post('/staff/academic-records', [AcademicRecordsController::class, 'upload']);
+    Route::get('/staff/academic-records/template.csv', [AcademicRecordsController::class, 'template']);
+    Route::get('/staff/sample-data', [SampleDataController::class, 'index']);
+    Route::post('/staff/sample-data/remove', [SampleDataController::class, 'remove']);
 });
 Route::middleware(['role:Admin', 'throttle:workflow'])->group(function () {
     Route::get('/staff/users', [StaffController::class, 'users']);
