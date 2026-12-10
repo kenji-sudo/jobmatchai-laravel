@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PortalController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,3 +38,33 @@ Route::middleware('role')->group(function () {
     Route::get('/employers', [HomeController::class, 'employers']);
     Route::get('/employers/{id}', [HomeController::class, 'employer'])->whereUuid('id');
 });
+
+Route::middleware('role')->group(function () {
+    Route::get('/dashboard', [PortalController::class, 'dashboard']);
+    Route::get('/portal/profile', [PortalController::class, 'profile']);
+});
+
+Route::middleware(['role:Student', 'throttle:workflow'])->group(function () {
+    Route::get('/portal/profile/edit', [PortalController::class, 'editProfile']);
+    Route::get('/portal/profile/academic', fn () => redirect('/portal/profile/edit'));
+    Route::post('/portal/profile/career', [PortalController::class, 'saveCareerProgram']);
+    Route::post('/portal/profile', fn () => redirect('/portal/profile/edit')); // legacy academic form: no registrar fields are collected
+    Route::get('/portal/resume', [PortalController::class, 'resume']);
+    Route::post('/portal/resume', [PortalController::class, 'uploadResume']);
+    Route::post('/portal/resume/import-saved', [PortalController::class, 'importSavedResume']);
+    Route::get('/portal/skills', [PortalController::class, 'skills']);
+    Route::post('/portal/skills', [PortalController::class, 'addSkill']);
+    Route::post('/portal/skills/{id}/edit', [PortalController::class, 'editSkill'])->whereUuid('id');
+    Route::post('/portal/skills/{id}/remove', [PortalController::class, 'removeSkill'])->whereUuid('id');
+    Route::post('/portal/certifications', [PortalController::class, 'addCertification']);
+    Route::post('/portal/certifications/{id}/remove', [PortalController::class, 'removeCertification'])->whereUuid('id');
+});
+
+Route::middleware('role:Student,Alumni')->group(function () {
+    Route::get('/portal/recommendations', [PortalController::class, 'recommendations']);
+    Route::get('/portal/resume/download', [PortalController::class, 'downloadResume']);
+    Route::get('/portal/resume/preview', [PortalController::class, 'previewResume']);
+});
+
+Route::get('/portal/placements', [PortalController::class, 'placements'])->middleware('role:Student,Employer,Admin,PlacementOfficer');
+Route::get('/portal/candidates/{userId}', [PortalController::class, 'candidate'])->middleware('role:Employer')->whereUuid('userId');

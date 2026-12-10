@@ -2,7 +2,6 @@
 
 namespace App\Services\AI;
 
-use App\Models\JobSeekerProfile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -13,13 +12,17 @@ use Illuminate\Support\Facades\Log;
  */
 class PiiMasker
 {
-    public function mask(string $text, ?JobSeekerProfile $profile = null): string
+    public function mask(?string $text, ?string $fullName = null, ?string $address = null): string
     {
+        $text = (string) $text;
+        if (trim($text) === '') {
+            return '';
+        }
         if (config('jobmatch.pii.driver') === 'presidio') {
             $text = $this->presidio($text) ?? $text;
         }
 
-        return $this->regex($text, $profile);
+        return $this->regex($text, $fullName, $address);
     }
 
     private function presidio(string $text): ?string
@@ -45,7 +48,7 @@ class PiiMasker
         }
     }
 
-    private function regex(string $text, ?JobSeekerProfile $profile): string
+    private function regex(string $text, ?string $fullName, ?string $address): string
     {
         $patterns = [
             '/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i' => '<EMAIL_ADDRESS>',
@@ -58,11 +61,11 @@ class PiiMasker
         $text = preg_replace(array_keys($patterns), array_values($patterns), $text);
         $text = $this->maskHeaderAddresses($text);
 
-        if ($profile) {
-            if ($profile->home_address) {
-                $text = str_ireplace($profile->home_address, '<LOCATION>', $text);
-            }
-            foreach ($this->nameVariants($profile->full_name) as $variant) {
+        if ($address) {
+            $text = str_ireplace($address, '<LOCATION>', $text);
+        }
+        if ($fullName) {
+            foreach ($this->nameVariants($fullName) as $variant) {
                 $text = preg_replace('/(?<![\p{L}])'.preg_quote($variant, '/').'(?![\p{L}])/iu', '<PERSON>', $text);
             }
             $text = preg_replace('/<PERSON>(\s*<PERSON>)+/', '<PERSON>', $text);
