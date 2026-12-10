@@ -1,0 +1,19 @@
+# Render Blueprint: New → Blueprint → pick this repository. Uses the Dockerfile in the repository root.
+services:
+  - type: web
+    name: jobmatchai-laravel
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_URL
+        sync: false            # set to your https://<name>.onrender.com address after the first deploy
+      - key: SEED_DEMO
+        value: "true"          # demo accounts for the defense; set to "false" for real users
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MAIL_MAILER
+        value: log             # change to smtp and add MAIL_* for real registration emails

@@ -1,0 +1,277 @@
+{
+  "board": "OkCQ40pj",
+  "lists": [
+    {
+      "name": "Done – Manuscript",
+      "cards": [
+        {
+          "name": "Title Creation",
+          "due": "2026-06-22",
+          "done": true
+        },
+        {
+          "name": "Title Proposal",
+          "due": "2026-06-30",
+          "done": true
+        },
+        {
+          "name": "Chapter 1",
+          "due": "2026-07-24",
+          "done": true
+        },
+        {
+          "name": "Chapter 1 Finalization",
+          "due": "2026-07-30",
+          "done": true
+        },
+        {
+          "name": "Title Defense Preparation",
+          "due": "2026-08-03",
+          "done": true
+        },
+        {
+          "name": "Title Defense",
+          "due": "2026-08-04",
+          "done": true
+        },
+        {
+          "name": "Chapter 2 Completion",
+          "due": "2026-09-07",
+          "done": true
+        },
+        {
+          "name": "Chapter 3 and 4 Completion",
+          "due": "2026-11-02",
+          "done": true
+        },
+        {
+          "name": "Finalization of the Entire Paper",
+          "due": "2026-11-24",
+          "done": true
+        }
+      ]
+    },
+    {
+      "name": "Done – System Development",
+      "cards": [
+        {
+          "name": "System Design Planning",
+          "due": "2026-08-31",
+          "done": true
+        },
+        {
+          "name": "Database Design Planning",
+          "due": "2026-09-03",
+          "done": true
+        },
+        {
+          "name": "Backend Development (C#, ASP.NET Core)",
+          "due": "2026-09-07",
+          "done": true
+        },
+        {
+          "name": "AI Integration (Semantic Kernel)",
+          "due": "2026-09-14",
+          "done": true
+        },
+        {
+          "name": "PDF/DOCX Extraction Tool Integration",
+          "due": "2026-09-21",
+          "done": true
+        },
+        {
+          "name": "Frontend Development and API Endpoints",
+          "due": "2026-10-05",
+          "done": true
+        },
+        {
+          "name": "Testing and Debugging",
+          "due": "2026-10-08",
+          "done": true
+        }
+      ]
+    },
+    {
+      "name": "Done – Final Defense",
+      "cards": [
+        {
+          "name": "Final Defense Preparation",
+          "due": "2026-12-08",
+          "done": true
+        },
+        {
+          "name": "Final Defense",
+          "due": "2026-12-09",
+          "done": true,
+          "desc": "Approval sheet says Dec 09, 2026; Gantt (Appendix L) says 2026-12-11. Update Appendix L to match the actual date."
+        }
+      ]
+    },
+    {
+      "name": "Panel Revisions (due Dec 16)",
+      "cards": [
+        {
+          "name": "No numbers, symbols or double spaces in names",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Registration + profile edit + contact person. PersonName rule + live input filter. Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "After email verification → company profile setup",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Industry dropdown",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Career Center can encode companies and vacancies",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Student/alumni portfolio",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Remove curriculum fields (not applicable)",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Highlight required fields when a vacancy can't be posted",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "At least one required skill per vacancy",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Percentages in the match breakdown",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Remove unneeded job-posting fields",
+          "due": "2026-12-16",
+          "done": true,
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Update manuscript for panel revisions (Ch. 1 scope, ERD, screenshots in Appendix M)",
+          "due": "2026-12-16",
+          "done": false,
+          "checklist": [
+            "Add company_profiles + portfolio_items to Figure 3 ERD",
+            "Describe Career Center role (was excluded in Delimitations)",
+            "Replace Appendix M screenshots",
+            "Fix final-defense date in Appendix L"
+          ],
+          "desc": "Applied to both the C# system and the Laravel port."
+        },
+        {
+          "name": "Adviser sign-off on revisions",
+          "due": "2026-12-16",
+          "done": false,
+          "desc": "Applied to both the C# system and the Laravel port."
+        }
+      ]
+    },
+    {
+      "name": "System–Paper Alignment",
+      "cards": [
+        {
+          "name": "Ranking model: RF claim vs. weighted formula",
+          "done": false,
+          "desc": "Either describe the additive XAI model in Ch. 2/3 or commit a trained model. See docs/ANALYSIS.md G1–G2."
+        },
+        {
+          "name": "Implement or remove interview unmasking claim (C#)",
+          "done": false,
+          "desc": "Missing in the C# system; implemented in the Laravel port."
+        },
+        {
+          "name": "Embeddings/ONNX and Presidio wiring",
+          "done": false,
+          "desc": "G3–G4"
+        },
+        {
+          "name": "Database: PostgreSQL + pgvector vs. SQLite",
+          "done": false,
+          "desc": "G5"
+        }
+      ]
+    },
+    {
+      "name": "Laravel Conversion",
+      "cards": [
+        {
+          "name": "Laravel 13 port: 9-table schema, 3 portals, AI pipeline, API",
+          "done": true
+        },
+        {
+          "name": "Automated tests (21 tests / 198 assertions)",
+          "done": true
+        },
+        {
+          "name": "Configure SMTP for verification emails",
+          "done": false
+        },
+        {
+          "name": "Deploy (server, HTTPS, queue worker, backups)",
+          "done": false
+        },
+        {
+          "name": "Optional: all-MiniLM-L6-v2 embedding server + Presidio containers",
+          "done": false
+        }
+      ]
+    },
+    {
+      "name": "Deployment",
+      "cards": [
+        {
+          "name": "C# system on Azure VM (Docker Compose + PostgreSQL + Caddy HTTPS)",
+          "due": "2026-12-16",
+          "done": false,
+          "desc": "deploy/azure: provision-vm.sh → start.sh → check.sh → staff.sh create. Tested locally against PostgreSQL 16."
+        },
+        {
+          "name": "Create Placement Office account on the C# deployment",
+          "due": "2026-12-16",
+          "done": false,
+          "desc": "bash staff.sh create (role 2)."
+        },
+        {
+          "name": "Laravel system on Azure App Service (container via ACR)",
+          "due": "2026-12-16",
+          "done": false,
+          "desc": "bash deploy/azure/deploy-appservice.sh; set MAIL_* and ADMIN_* settings."
+        },
+        {
+          "name": "Configure SMTP (Gmail App Password) for both systems",
+          "due": "2026-12-16",
+          "done": false
+        },
+        {
+          "name": "Post-deployment walkthrough of all 10 panel revisions on the live URLs",
+          "due": "2026-12-16",
+          "done": false
+        }
+      ]
+    }
+  ]
+}
