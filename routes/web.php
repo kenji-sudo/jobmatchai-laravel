@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WorkflowController;
 use Illuminate\Support\Facades\Route;
@@ -116,3 +117,14 @@ Route::middleware(['role:Student,Alumni', 'throttle:workflow'])->group(function 
     Route::post('/portal/applications/external/{id}/applied', [WorkflowController::class, 'externalApplied'])->whereNumber('id');
 });
 Route::post('/portal/inbox/{id}/resolve', [WorkflowController::class, 'resolve'])->middleware(['role:Admin,PlacementOfficer', 'throttle:workflow'])->whereUuid('id');
+
+// Employer: company profile and vacancies (C# EmployerController + RoleTools EditJob).
+Route::middleware(['role:Employer', 'throttle:workflow'])->group(function () {
+    Route::get('/portal/company', [EmployerController::class, 'company']);
+    Route::post('/portal/company', [EmployerController::class, 'saveCompany']);
+    Route::get('/portal/manage-jobs', [EmployerController::class, 'jobs']);
+    Route::post('/portal/manage-jobs', [EmployerController::class, 'addJob']);
+    Route::get('/portal/manage-jobs/{id}/edit', [EmployerController::class, 'editJob'])->whereUuid('id');
+    Route::post('/portal/manage-jobs/{id}/edit', [EmployerController::class, 'updateJob'])->whereUuid('id');
+    Route::post('/portal/manage-jobs/{id}/{action}', [EmployerController::class, 'changeStatus'])->whereUuid('id')->whereIn('action', ['close', 'reopen']);
+});
