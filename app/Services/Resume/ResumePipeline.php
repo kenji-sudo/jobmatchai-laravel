@@ -128,10 +128,24 @@ class ResumePipeline
         return $count;
     }
 
-    public function applyToAlumnus(Alumnus $alumnus, string $text): void
+    /** Alumni upload (C# UploadAlumniResume): fill an empty skills summary from discovered skills, keep the text. */
+    public function applyToAlumnus(Alumnus $alumnus, string $text, bool $useAi, string $extension, string $actorId): void
     {
-        $alumnus->ResumeFilePath = 'Resume';
+        $discovered = ResumeSkillDiscovery::discover($text, Skill::query()->pluck('name')->all(), $this->aiSkills($text, $useAi));
+        if (trim((string) $alumnus->SkillsSummary) === '' && $discovered) {
+            $summary = '';
+            foreach ($discovered as $name) {
+                $next = $summary === '' ? $name : $summary.', '.$name;
+                if (mb_strlen($next) > 2000) {
+                    break;
+                }
+                $summary = $next;
+            }
+            $alumnus->SkillsSummary = $summary;
+        }
+        $alumnus->ResumeFilePath = 'Resume.'.strtolower($extension);
         $alumnus->ResumeText = $text;
         $alumnus->save();
+        \App\Models\WorkflowAudit::record($actorId, 'Alumni resume text updated', $alumnus->id);
     }
 }

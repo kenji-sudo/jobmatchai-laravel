@@ -1,0 +1,22 @@
+@extends('layouts.app')
+@section('title', 'Resume')
+@section('portal', '1')
+@section('content')
+@php $hasText = trim((string) $text) !== ''; @endphp
+<link rel="stylesheet" href="{{ jm_asset('/css/jobmatch-alumni-52.css') }}">
+<link rel="stylesheet" href="{{ jm_asset('/css/jobmatch-resume-56.css') }}">
+<div class="al52 studio22 resume56"><header class="al52-hero jm54-banner"><div class="jm54-copy"><div><p class="al52-kicker">WCC · ALUMNI CAREER CENTER</p><h1>Alumni resume studio</h1><p>Upload, scan and review your professional experience in one private workspace.</p></div></div><div class="jm54-art" aria-hidden="true"><div class="jm54-robot">@include('partials.career-guide-mascot', ['mood' => 'workspace'])</div><div class="jm54-greeting"><strong>Hi, I’m Jay-Jay!</strong><p>Let’s get your resume career-ready.</p></div></div></header>
+<nav class="studio-actions" aria-label="Resume actions"><a href="#al52-upload">{{ jm_icon('upload') }}<strong>Upload or replace</strong><small>PDF or DOCX</small></a><a href="/portal/alumni">{{ jm_icon('person') }}<strong>Review profile</strong><small>Education and background</small></a><a href="/portal/employment">{{ jm_icon('briefcase') }}<strong>Employment history</strong><small>Confirm dated experience</small></a><a href="/portal/recommendations">{{ jm_icon('target') }}<strong>Job matches</strong><small>Explore opportunities</small></a></nav>
+@include('partials.validation-summary')
+@if ($draft)<section class="al52-note"><strong>Set up your alumni profile</strong><p>Scan your resume first, then confirm your program and graduation year to link it to your profile.</p><a href="/portal/alumni">Review alumni details →</a></section>@endif
+@if (! $draft && $unlinked)<form method="post" action="/portal/alumni-resume/import-saved" class="card guide-section">@csrf<h2>Link your saved resume</h2><button class="button">Import saved resume</button></form>@endif
+<div class="al52-grid"><div class="al52-stack">
+<section id="al52-upload" class="card guide-section"><p class="studio-kicker">STEP 01 · UPLOAD</p><h2>{{ $hasText ? 'Replace your resume' : 'Upload your resume' }}</h2><form method="post" action="/portal/alumni-resume" enctype="multipart/form-data">@csrf
+<div class="al52-upload"><span aria-hidden="true">{{ jm_icon('upload') }}</span><label for="alumni-resume">Resume document · PDF or DOCX · up to 30 MB</label><input id="alumni-resume" name="file" type="file" accept=".pdf,.docx" required><small>Text-based documents only. Scanned images may not be readable.</small></div>
+<p><label class="al52-consent"><input type="checkbox" name="useAi" value="true"><span>Allow Gemini to analyze masked resume text for additional skills. Masking may not remove every personal detail. Local scanning works without consent.</span></label></p><div class="al52-actions"><button class="button">Process resume</button>@if ($hasOriginal)<a class="button outline" href="/portal/resume/download">Download original</a>@endif</div></form></section>
+<section class="card guide-section"><p class="studio-kicker">STEP 02 · DOCUMENT REVIEW</p><h2>Extracted resume</h2>@if ($hasText)<details class="studio-raw"><summary>View extracted text</summary><p class="preserve-lines jm-extracted">{{ $text }}</p></details>@else<p>Upload your resume to begin.</p>@endif<p><small>Original files are private. Employers only receive extracted text when you choose to share it when applying.</small></p></section>
+@include('partials.resume-preview')
+</div><aside class="al52-stack"><section class="card guide-section"><p class="studio-kicker">STEP 03 · CONFIRM</p><h2>Review career details</h2><p>Check the detected information before adding it to your profile.</p><div class="studio-review-links"><a href="/portal/alumni"><strong>Review or complete profile</strong><small>Program, graduation year and summary →</small></a><a href="/portal/employment"><strong>Review employment history</strong><small>Confirm companies, positions and dates →</small></a></div></section>
+@if ($hasText)@include('partials.resume-review', ['text' => $text, 'variant' => 'studio'])@else<section class="card guide-section"><h2>Automatic resume review</h2><p>Detected skills, education, experience and credentials will appear here.</p></section>@endif
+<section class="al52-note"><strong>A little help from Jay-Jay</strong><p>Keep your resume current and only confirm qualifications you actually hold.</p><a href="/portal/assistant">Ask Jay-Jay →</a></section></aside></div></div>
+@endsection

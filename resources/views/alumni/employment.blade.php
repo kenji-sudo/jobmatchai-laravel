@@ -1,0 +1,48 @@
+@extends('layouts.app')
+@section('title', 'Employment history')
+@section('portal', '1')
+@section('content')
+@php $editing = $form->exists; $currentCount = $records->where('is_current', true)->count(); @endphp
+<link rel="stylesheet" href="{{ jm_asset('/css/jobmatch-employment-53.css') }}">
+<div class="eh53">
+    <header class="eh53-hero jm54-banner"><div class="jm54-copy"><div><p class="eh53-kicker">WCC · ALUMNI CAREER CENTER</p><h1>Employment history</h1><p>Every experience tells a story. Keep your professional journey current and help employers understand your background.</p>
+        <div class="eh53-actions"><a class="eh53-gold" href="#experience-form">{{ $editing ? 'Edit experience' : 'Add experience' }}</a><a class="eh53-light" href="/portal/profile">View profile</a></div></div></div><div class="jm54-art" aria-hidden="true"><div class="jm54-robot">@include('partials.career-guide-mascot', ['mood' => 'workspace'])</div><div class="jm54-greeting"><strong>Hi, I’m Jay-Jay!</strong><p>I’m here to help you take your next step.</p></div></div></header>
+    <div class="eh53-stats">
+        <div class="eh53-stat"><span>Employment records</span><strong>{{ $records->count() }}</strong><small>Recorded career experiences</small></div>
+        <div class="eh53-stat"><span>Current positions</span><strong>{{ $currentCount }}</strong><small>Ongoing employment</small></div>
+        <div class="eh53-stat"><span>Previous positions</span><strong>{{ $records->count() - $currentCount }}</strong><small>Past employment records</small></div>
+    </div>
+    <div class="eh53-grid">
+        <section class="eh53-card" aria-labelledby="history-heading">
+            <p class="eh53-kicker">YOUR PROFESSIONAL JOURNEY</p><h2 id="history-heading">Career timeline</h2><p class="eh53-muted">Current positions first, then most recent start dates.</p>
+            @if ($records->isEmpty())
+                <div class="eh53-empty"><div class="eh53-empty-icon" aria-hidden="true">✦</div><h3>Your career story starts here.</h3><p>Add your first employment record to showcase your experience. No employment yet? You can explore opportunities without inventing work history.</p><a class="button" href="#experience-form">Add experience</a> <a class="button outline" href="/jobs">Explore jobs</a></div>
+            @endif
+            @foreach ($records as $row)
+                <article class="eh53-record">
+                    <div class="eh53-record-head"><div><h3>{{ $row->position }}</h3><p class="eh53-company">{{ $row->company_name }}</p></div><span class="eh53-status {{ $row->is_current ? 'eh53-current' : '' }}">{{ $row->is_current ? 'Current' : 'Previous' }}</span></div>
+                    <p class="eh53-date">{{ $row->start_date?->format('M Y') }} – {{ $row->is_current ? 'Present' : ($row->end_date?->format('M Y') ?? 'End date not recorded') }}</p>
+                    @if (trim((string) $row->responsibilities) !== '')<p class="eh53-responsibilities">{{ $row->responsibilities }}</p>@endif
+                    <div class="eh53-actions"><a class="button outline" href="/portal/employment?edit={{ $row->id }}#experience-form">Edit</a><form method="post" action="/portal/employment/{{ $row->id }}/remove">@csrf<button type="submit" class="eh53-remove" data-confirm-action="Remove this employment record?">Remove</button></form></div>
+                </article>
+            @endforeach
+        </section>
+        <div class="eh53-stack">
+            <section class="eh53-card" id="experience-form" aria-labelledby="form-heading">
+                <p class="eh53-kicker">{{ $editing ? 'UPDATE RECORD' : 'BUILD YOUR PROFILE' }}</p><h2 id="form-heading">{{ $editing ? 'Edit experience' : 'Add experience' }}</h2><p class="eh53-muted">Enter accurate dates and responsibilities for your role.</p>
+                @include('partials.validation-summary')
+                <form action="/portal/employment" method="post" class="eh53-form">
+                    @csrf<input type="hidden" name="Id" value="{{ $form->id }}">
+                    <label>Company name<input name="CompanyName" value="{{ old('CompanyName', $form->company_name) }}" required maxlength="100" placeholder="e.g. Your previous employer"></label>
+                    <label>Job title / Position<input name="Position" value="{{ old('Position', $form->position) }}" required maxlength="100" placeholder="e.g. Customer Service Associate"></label>
+                    <div class="eh53-dates"><label>Start date<input type="date" name="StartDate" value="{{ old('StartDate', $form->start_date?->format('Y-m-d')) }}" required></label><label>End date<input type="date" name="EndDate" value="{{ old('EndDate', $form->end_date?->format('Y-m-d')) }}"></label></div>
+                    <label class="eh53-check"><input type="checkbox" name="IsCurrent" value="true" @checked(old('IsCurrent', $form->is_current))>I currently work here</label><small class="eh53-muted">For ongoing employment, the end date is not used.</small>
+                    <label>Responsibilities <span class="eh53-muted">(optional)</span><textarea name="Responsibilities" maxlength="4000" rows="4" placeholder="Describe your responsibilities, accomplishments and relevant skills.">{{ old('Responsibilities', $form->responsibilities) }}</textarea></label>
+                    <div class="eh53-actions"><button type="submit" class="button">Save experience</button><a href="/portal/employment" class="button outline">{{ $editing ? 'Cancel edit' : 'Clear form' }}</a></div>
+                </form>
+            </section>
+            <aside class="eh53-tip"><div><p class="eh53-kicker">A LITTLE HELP FROM JAY-JAY</p><h3>Make your experience count.</h3><p>Use clear action verbs and describe real accomplishments. Accurate dated records help improve experience-based job matches.</p><a href="/portal/assistant">Ask Jay-Jay →</a></div><div class="eh53-art" aria-hidden="true">{{ jm_robot() }}</div></aside>
+        </div>
+    </div>
+</div>
+@endsection

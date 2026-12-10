@@ -31,3 +31,13 @@ if (! function_exists('jm_asset')) {
         return is_file($file) ? $path.'?v='.substr(md5((string) filemtime($file)), 0, 10) : $path;
     }
 }
+
+if (! function_exists('jm_web_link')) {
+    /** True for an absolute http(s) link without embedded credentials; blocks javascript:, data: and similar. */
+    function jm_web_link(?string $url): bool
+    {
+        $p = parse_url(trim((string) $url));
+
+        return is_array($p) && in_array(strtolower($p['scheme'] ?? ''), ['http', 'https'], true) && ! empty($p['host']) && ! isset($p['user']);
+    }
+}

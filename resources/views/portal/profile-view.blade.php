@@ -148,7 +148,7 @@
                         <span class="jm-portfolio-type">{{ $item->item_type }}{{ $item->year ? ' · '.$item->year : '' }}</span>
                         <h3>{{ $item->title }}</h3>
                         @if (trim((string) $item->description) !== '') <p class="preserve-lines">{{ $item->description }}</p> @endif
-                        @if (! $item->masked && $item->link_url && \App\Services\Career\ExternalJobs::safeUrl($item->link_url)) <a href="{{ $item->link_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ $item->link_url }}</a> @endif
+                        @if (! $item->masked && $item->link_url && jm_web_link($item->link_url)) <a href="{{ $item->link_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ $item->link_url }}</a> @endif
                     </div></li>
                 @endforeach
                 </ul>

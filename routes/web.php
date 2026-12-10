@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WorkflowController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -68,3 +71,48 @@ Route::middleware('role:Student,Alumni')->group(function () {
 
 Route::get('/portal/placements', [PortalController::class, 'placements'])->middleware('role:Student,Employer,Admin,PlacementOfficer');
 Route::get('/portal/candidates/{userId}', [PortalController::class, 'candidate'])->middleware('role:Employer')->whereUuid('userId');
+
+// ---------- Alumni ----------
+Route::middleware(['role:Alumni', 'throttle:workflow'])->group(function () {
+    Route::get('/portal/alumni', [AlumniController::class, 'profile']);
+    Route::post('/portal/alumni', [AlumniController::class, 'saveProfile']);
+    Route::get('/portal/alumni-resume', [AlumniController::class, 'resume']);
+    Route::post('/portal/alumni-resume', [AlumniController::class, 'uploadResume']);
+    Route::post('/portal/alumni-resume/import-saved', [AlumniController::class, 'importSaved']);
+    Route::get('/portal/employment', [AlumniController::class, 'employment']);
+    Route::post('/portal/employment', [AlumniController::class, 'saveEmployment']);
+    Route::post('/portal/employment/{id}/remove', [AlumniController::class, 'removeEmployment'])->whereUuid('id');
+});
+
+// ---------- Account, photo, portfolio ----------
+Route::middleware('role')->group(function () {
+    Route::get('/portal/account', [ProfileController::class, 'account']);
+    Route::post('/portal/account', [ProfileController::class, 'saveAccount']);
+});
+Route::middleware('role:Student,Alumni,Employer')->group(function () {
+    Route::get('/portal/profile-photo', [ProfileController::class, 'photo']);
+    Route::post('/portal/profile-photo', [ProfileController::class, 'savePhoto']);
+    Route::get('/portal/profile-photo/image', [ProfileController::class, 'photoImage']);
+    Route::post('/portal/profile-photo/remove', [ProfileController::class, 'removePhoto']);
+});
+Route::middleware('role:Student,Alumni')->group(function () {
+    Route::get('/portal/portfolio', [ProfileController::class, 'portfolio']);
+    Route::post('/portal/portfolio', [ProfileController::class, 'addPortfolio']);
+    Route::post('/portal/portfolio/{id}/delete', [ProfileController::class, 'deletePortfolio'])->whereUuid('id');
+});
+
+// ---------- Applications, inbox, Placement Office support ----------
+Route::middleware(['role', 'throttle:workflow'])->group(function () {
+    Route::get('/portal/applications', [WorkflowController::class, 'applications']);
+    Route::post('/portal/applications/{id}/status', [WorkflowController::class, 'status'])->whereUuid('id');
+    Route::get('/portal/inbox', [WorkflowController::class, 'inbox']);
+    Route::get('/portal/inbox/{id}', [WorkflowController::class, 'thread'])->whereUuid('id');
+    Route::post('/portal/inbox/{id}', [WorkflowController::class, 'reply'])->whereUuid('id');
+    Route::get('/portal/contact-placement', [WorkflowController::class, 'support']);
+    Route::post('/portal/contact-placement', [WorkflowController::class, 'sendSupport']);
+});
+Route::middleware(['role:Student,Alumni', 'throttle:workflow'])->group(function () {
+    Route::post('/portal/applications/{id}', [WorkflowController::class, 'apply'])->whereUuid('id');
+    Route::post('/portal/applications/external/{id}/applied', [WorkflowController::class, 'externalApplied'])->whereNumber('id');
+});
+Route::post('/portal/inbox/{id}/resolve', [WorkflowController::class, 'resolve'])->middleware(['role:Admin,PlacementOfficer', 'throttle:workflow'])->whereUuid('id');
