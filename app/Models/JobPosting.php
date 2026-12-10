@@ -2,77 +2,43 @@
 
 namespace App\Models;
 
-use App\Enums\EmploymentType;
-use App\Enums\PostingStatus;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/** Table "job_postings" of the C# schema (same name and columns). */
 class JobPosting extends Model
 {
-    use HasFactory;
+    use HasUuids;
 
-    protected $fillable = [
-        'employer_id', 'posted_by', 'title', 'description', 'employment_type',
-        'min_experience_years', 'salary_benefits', 'location', 'target_programs', 'deadline',
-        'status', 'embedding', 'embedding_model',
+    protected $table = 'job_postings';
+    protected $primaryKey = 'id';
+    public $timestamps = false;
+    protected $guarded = [];
+    protected $casts = [
+        'posted_date' => 'datetime',
+        'deadline' => 'datetime',
+        'is_active' => 'boolean',
+        'min_salary' => 'decimal:2',
+        'max_salary' => 'decimal:2',
+        'min_experience_years' => 'integer',
+        'views' => 'integer',
+        'applications' => 'integer',
     ];
 
-    protected $hidden = ['embedding'];
-
-    protected function casts(): array
+    public const TYPES = ['FullTime' => 'Full-time', 'PartTime' => 'Part-time', 'Internship' => 'Internship / OJT', 'Contract' => 'Contract', 'Freelance' => 'Freelance'];
+    public function employer(): BelongsTo { return $this->belongsTo(Employer::class, 'employer_id'); }
+    public function jobSkills(): HasMany { return $this->hasMany(JobSkill::class, 'job_posting_id'); }
+    public function approval(): HasOne { return $this->hasOne(JobApproval::class, 'JobId'); }
+    public function typeLabel(): string { return self::TYPES[$this->employment_type] ?? (string) $this->employment_type; }
+    /** Published = approved by staff, active, employer verified and not past its deadline. */
+    public function scopePublished($query)
     {
-        return [
-            'employment_type' => EmploymentType::class,
-            'status' => PostingStatus::class,
-            'target_programs' => 'array',
-            'embedding' => 'array',
-            'deadline' => 'date',
-            'min_experience_years' => 'float',
-        ];
-    }
-
-    public function employer(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'employer_id');
-    }
-
-    public function poster(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'posted_by');
-    }
-
-    public function skills(): BelongsToMany
-    {
-        return $this->belongsToMany(Skill::class, 'job_skills', 'job_posting_id', 'skill_id')
-            ->withPivot(['is_required', 'priority_weight'])->withTimestamps();
-    }
-
-    public function applications(): HasMany
-    {
-        return $this->hasMany(JobApplication::class);
-    }
-
-    /** Approved, not past deadline, employer account active. */
-    public function scopeOpen(Builder $query): Builder
-    {
-        return $query->where('status', PostingStatus::Approved)
-            ->where(fn ($q) => $q->whereNull('deadline')->orWhereDate('deadline', '>=', today()))
-            ->whereHas('employer', fn ($q) => $q->where('is_active', true));
-    }
-
-    public function isOpen(): bool
-    {
-        return $this->status === PostingStatus::Approved
-            && ($this->deadline === null || $this->deadline->endOfDay()->isFuture());
-    }
-
-    /** Text used for skill extraction and embeddings. */
-    public function matchingText(): string
-    {
-        return trim($this->title."\n".$this->description."\n".implode(', ', $this->target_programs ?? []));
+        return $query->where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('deadline')->orWhere('deadline', '>', now()))
+            ->whereHas('approval', fn ($q) => $q->where('Approved', true))
+            ->whereHas('employer.verification', fn ($q) => $q->where('Verified', true));
     }
 }

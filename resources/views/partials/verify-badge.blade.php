@@ -1,0 +1,5 @@
+@if (($status ?? null) === 'Verified')
+    <span class="verify-badge verified" title="Academic information matches the registrar's records">{{ jm_icon('certificate') }}Registrar verified</span>
+@else
+    <span class="verify-badge unverified" title="Not found in, or doesn't match, the registrar's records uploaded to JobMatchAI">Not verified</span>
+@endif

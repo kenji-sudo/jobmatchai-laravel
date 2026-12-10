@@ -1,20 +1,16 @@
 <?php
 
 return [
-
     /*
-    | Resume uploads (thesis delimitation: text-based PDF and DOCX only, no OCR).
+    | Resume uploads: text-based PDF and DOCX only. Scanned (image-only) documents are not supported; there is no OCR.
     */
     'resume' => [
-        'disk' => env('JOBMATCH_RESUME_DISK', 'local'),
         'max_kb' => (int) env('JOBMATCH_RESUME_MAX_KB', 5120),
-        'max_versions' => (int) env('JOBMATCH_RESUME_MAX_VERSIONS', 5),
     ],
 
     /*
-    | PII masking. "presidio" calls Microsoft Presidio's analyzer/anonymizer REST
-    | services (as described in the thesis). "regex" is the built-in fallback that
-    | masks emails, phone numbers, URLs and the profile's own name/address.
+    | PII masking of resume text shown to employers. "regex" is built in; "presidio" calls Microsoft Presidio's
+    | analyzer/anonymizer REST services when they are deployed.
     */
     'pii' => [
         'driver' => env('PII_DRIVER', 'regex'),
@@ -24,35 +20,23 @@ return [
     ],
 
     /*
-    | Embeddings (384 dimensions, same as all-MiniLM-L6-v2).
-    | "local": deterministic feature-hashing vectors computed in PHP (no model download).
-    | "http": POST {"inputs": text} to a sentence-transformers server such as
-    |         Hugging Face Text-Embeddings-Inference running all-MiniLM-L6-v2.
+    | Jay-Jay assistant (Google Gemini). The key stays on the server and is never sent to browsers.
     */
-    'embedding' => [
-        'driver' => env('EMBEDDING_DRIVER', 'local'),
-        'dimensions' => 384,
-        'url' => env('EMBEDDING_URL', 'http://localhost:8080/embed'),
-        'model' => env('EMBEDDING_MODEL', 'sentence-transformers/all-MiniLM-L6-v2'),
-        'timeout' => 20,
-        // Cosine values are rescaled to 0..1 between these bounds before ranking.
-        'cosine_floor' => (float) env('EMBEDDING_COSINE_FLOOR', 0.05),
-        'cosine_ceiling' => (float) env('EMBEDDING_COSINE_CEILING', 0.60),
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'timeout' => 35,
     ],
 
-    /*
-    | Ranking weights (points out of 100). Criteria a vacancy does not specify are
-    | excluded and the score is the share of the specified weight that was earned,
-    | exactly like the C# MatchingEngineService. "semantic" is new in the Laravel port.
-    | To reproduce the C# formula: skills 50, program 25, certifications 15, experience 10, semantic 0.
-    */
-    'weights' => [
-        'skills' => 40,
-        'semantic' => 20,
-        'program' => 20,
-        'certifications' => 10,
-        'experience' => 10,
-    ],
+    // Remote listings from Remotive's public API. Set JOBMATCH_EXTERNAL_JOBS=false to turn them off.
+    'external_jobs' => (bool) env('JOBMATCH_EXTERNAL_JOBS', true),
 
-    'model_version' => 'additive-xai-v1',
+    // Shows the "Defense preview · Fictional sample records" banner. Never enable for real users.
+    'demo_banner' => (bool) env('JOBMATCH_DEMO_BANNER', false),
+
+    // The staff "Sample data" page (C# SampleDataController). Off in production, like the C# Azure mode.
+    'sample_data_page' => (bool) env('JOBMATCH_SAMPLE_DATA_PAGE', false),
+
+    // Lets the "log" mailer count as configured outside local/testing (for a private demo only).
+    'allow_log_mail' => (bool) env('JOBMATCH_ALLOW_LOG_MAIL', false),
 ];

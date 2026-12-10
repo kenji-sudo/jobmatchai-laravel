@@ -1,0 +1,30 @@
+/* Panel revisions (final defense, 9 Dec 2026) */
+/* 7. Highlight required fields that block saving */
+.input-validation-error, input.jm-invalid, select.jm-invalid, textarea.jm-invalid {
+  border-color: #b42318 !important; background: #fff8f7 !important; outline: 2px solid #fecdca !important; outline-offset: 0;
+}
+.field-validation-error, .jm-field-error { display: block; color: #b42318; font-size: .84rem; font-weight: 600; margin-top: 4px; }
+.jm-required-mark::after, label.jm-req > :first-child::after { content: " *"; color: #b42318; font-weight: 700; }
+.jm-invalid-block { outline: 2px solid #b42318 !important; border-radius: 12px; background: #fff8f7 !important; }
+.jm-hint { display: block; color: #667085; font-size: .8rem; font-weight: 400; margin-top: 3px; }
+/* 9. Percentages in the explainable-AI breakdown */
+.jm-xai-table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 8px 0; }
+.jm-xai-table th, .jm-xai-table td { padding: 8px 6px; border-bottom: 1px solid #e4e7ec; text-align: left; vertical-align: top; }
+.jm-xai-table th { font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; color: #667085; }
+.jm-xai-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jm-xai-table tfoot td { font-weight: 700; border-top: 2px solid #0f2a4a; }
+.jm-xai-bar { height: 8px; border-radius: 99px; background: #eef2f8; overflow: hidden; margin-top: 4px; }
+.jm-xai-bar > span { display: block; height: 100%; background: #12805c; }
+/* 5. Portfolio */
+.jm-portfolio-list { display: grid; gap: 12px; }
+.jm-portfolio-item { border: 1px solid #e4e7ec; border-radius: 12px; padding: 14px 16px; background: #fff; }
+.jm-portfolio-item h3 { margin: 6px 0 4px; font-size: 1.05rem; }
+.jm-portfolio-type { display: inline-block; padding: 2px 9px; border-radius: 99px; background: #eef2f8; color: #183b66; font-size: .75rem; font-weight: 700; }
+
+.jm-error-summary ul { margin: .4rem 0 0 1.2rem; }
+.jm-required-skills { padding: .25rem; }
+.jm-required-skills > .jm-field-error { display: block; margin: .25rem 0 .5rem; }
+.jm-xai-table tbody th { text-transform: none; letter-spacing: 0; font-size: .9rem; color: inherit; font-weight: 600; }
+.jm-xai-table tbody th small { display: block; font-weight: 400; color: #667085; margin-top: 2px; }
+.jm-xai-table tr.not-specified { color: #98a2b3; }
+.jm-xai-table td .jm-xai-bar { width: 72px; margin-left: auto; }

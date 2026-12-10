@@ -2,20 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** Table "portfolio_items" of the C# schema (same name and columns). */
 class PortfolioItem extends Model
 {
-    protected $fillable = ['job_seeker_profile_id', 'title', 'project_type', 'description', 'url', 'year'];
+    use HasUuids;
 
-    protected function casts(): array
-    {
-        return ['year' => 'integer'];
-    }
+    protected $table = 'portfolio_items';
+    protected $primaryKey = 'id';
+    public $timestamps = false;
+    protected $guarded = [];
+    protected $casts = [
+        'created_at' => 'datetime',
+        'year' => 'integer',
+    ];
 
-    public function profile(): BelongsTo
-    {
-        return $this->belongsTo(JobSeekerProfile::class, 'job_seeker_profile_id');
-    }
+    public const TYPES = ['Project', 'Capstone', 'Design', 'Publication', 'Award', 'Other'];
+    public function user(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }
 }

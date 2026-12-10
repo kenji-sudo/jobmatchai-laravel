@@ -2,20 +2,28 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\UserRole;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Usage: ->middleware('role:employer') or 'role:job_seeker,admin'. */
+/** route middleware "role:Student,Alumni". Deactivated accounts are signed out on their next request. */
 class EnsureRole
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
-        $allowed = array_map(fn ($r) => UserRole::from($r), $roles);
-
-        abort_unless($user && $user->hasRole(...$allowed), 403, 'This page is not available for your account type.');
+        if (! $user) {
+            return redirect()->guest('/login');
+        }
+        if (! $user->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            return redirect('/login')->with('Error', 'Your account has been deactivated.');
+        }
+        if ($roles && ! $user->hasRole(...$roles)) {
+            abort(403, 'Your account does not have access to this page.');
+        }
 
         return $next($request);
     }

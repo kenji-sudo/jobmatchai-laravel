@@ -1,20 +1,13 @@
 @extends('layouts.app')
-@section('title', 'Privacy notice')
+@section('title', 'Privacy and security')
 @section('content')
-<div class="card">
-    <h1>Privacy notice (Data Privacy Act of 2012, RA 10173)</h1>
-    <p>JobMatchAI is a voluntary job-recommendation platform for World Citi Colleges – Quezon City graduating students and alumni and participating employers.</p>
-    <h3>What we collect</h3>
-    <ul><li>Account details: name, email, role, company name (employers).</li>
-        <li>Job-seeker profile: program, graduation year, experience, contact number and address.</li>
-        <li>Uploaded resumes and the text extracted from them.</li></ul>
-    <h3>How we use it</h3>
-    <ul><li>To extract skills and rank your fit for vacancies, with an explanation of every score.</li>
-        <li>Employers first see a <strong>masked</strong> version of your resume (name, email, phone, address and links hidden) and an anonymous candidate code.</li>
-        <li>Your identity and original resume are revealed to an employer only after they request an interview <strong>and you approve</strong>. Both timestamps are logged.</li></ul>
-    <h3>Your choices</h3>
-    <ul><li>Consent is recorded with a timestamp at registration. Use of the platform is optional.</li>
-        <li>You may withdraw applications and delete resume versions that were not submitted to an employer.</li>
-        <li>Hiring decisions are made by employers, not by JobMatchAI.</li></ul>
-</div>
+<header class="jm54-banner"><div class="jm54-copy"><p class="eyebrow">YOUR INFORMATION, HANDLED WITH CARE</p><h1>Privacy and security</h1><p>Notice version: 21 November 2026</p></div><div class="jm54-art" aria-hidden="true"><div class="jm54-robot">@include('partials.career-guide-mascot', ['mood' => 'workspace'])</div><div class="jm54-greeting"><strong>Hi, I’m Jay-Jay!</strong><p>Keep your account and information safe.</p></div></div></header><section class="card guide-section">
+<h2>What this website stores</h2><p>Registration details, password hashes, profiles, resumes and extracted resume text, skills, applications, messages and placement information support the career portal. New registrations must verify access to their email. Verification does not confirm academic history or employer identity.</p>
+<h2>Your resume</h2><p>Original uploaded documents are kept outside the public website directory and encrypted with the application key. Original downloads require the owner's signed-in account. Administrators do not receive a public resume link. Resume text you explicitly include with an application can be reviewed by the employer handling that application and authorized staff.</p>
+<h2>AI and external services</h2><p>The AI assistant sends chat content and recent chat history to Google Gemini only with the chat sharing option enabled. Do not include passwords, verification codes or unnecessary sensitive information. External job links open another website with its own privacy practices.</p>
+<h2>Access and protection</h2><p>Role and ownership checks limit access. Verification codes expire, are stored as keyed hashes and cannot be reused. A separate acknowledgement record stores the registration user ID, notice version and time. These safeguards do not guarantee protection if the entire server or its encryption keys are compromised.</p>
+<h2>Requests and retention</h2><p>For access, corrections, removal or security concerns, contact the Placement Office through the portal's support inbox. The operating institution must confirm its authorized privacy contact, retention schedule and deletion procedure before a public rollout. Existing backups may retain information until their retention period ends.</p>
+<p>Extracted resume text, application notes, messages and database backups need separate server, database and disk protection. Encryption of original documents does not encrypt the entire database.</p>
+<a class="button outline" href="/register">Back to registration</a></section>
+
 @endsection
