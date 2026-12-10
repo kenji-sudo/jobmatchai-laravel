@@ -53,6 +53,12 @@ class ResumeTextExtractor
             throw new RuntimeException('The DOCX file has no document body.');
         }
 
+        // Drop content that is not visible text: drawing positions/alignment, field codes, deleted
+        // revisions and the duplicate copy of text boxes kept for older Word versions (mc:Fallback).
+        $xml = preg_replace([
+            '~<mc:Fallback\b.*?</mc:Fallback>~s',
+            '~<(wp:posOffset|wp:align|wp14:pctWidth|wp14:pctHeight|w:instrText|w:delText)\b[^>]*>.*?</\1>~s',
+        ], '', $xml) ?? $xml;
         // Paragraph, line-break and tab markers become whitespace before tags are stripped.
         $xml = preg_replace(['~</w:p>~', '~<w:br[^>]*/>~', '~<w:tab[^>]*/>~'], ["\n", "\n", "\t"], $xml);
 

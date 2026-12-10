@@ -121,7 +121,7 @@ class MatchingEngine
     {
         $term = trim((string) $term);
 
-        return $term !== '' && (bool) preg_match('/(?<![\p{L}\p{N}_])'.preg_quote($term, '/').'(?![\p{L}\p{N}_])/iu', $text);
+        return $term !== '' && (bool) preg_match('/(?<![\p{L}\p{N}_])'.\App\Support\TermPattern::of($term).'(?![\p{L}\p{N}_])/iu', $text);
     }
 
     public static function criteria(?string $requirements, string $prefix): array

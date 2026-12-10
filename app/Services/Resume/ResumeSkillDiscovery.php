@@ -15,7 +15,7 @@ final class ResumeSkillDiscovery
     {
         $name = trim((string) $name);
 
-        return $name !== '' && (bool) preg_match('/(?<![\p{L}\p{N}_])'.preg_quote($name, '/').'(?![\p{L}\p{N}_])/iu', $text);
+        return $name !== '' && (bool) preg_match('/(?<![\p{L}\p{N}_])'.\App\Support\TermPattern::of($name).'(?![\p{L}\p{N}_])/iu', $text);
     }
 
     public static function safeSkill(?string $name): bool
