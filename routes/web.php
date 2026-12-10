@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StaffController;
 use App\Http\Controllers\WorkflowController;
 use Illuminate\Support\Facades\Route;
 
@@ -127,4 +128,21 @@ Route::middleware(['role:Employer', 'throttle:workflow'])->group(function () {
     Route::get('/portal/manage-jobs/{id}/edit', [EmployerController::class, 'editJob'])->whereUuid('id');
     Route::post('/portal/manage-jobs/{id}/edit', [EmployerController::class, 'updateJob'])->whereUuid('id');
     Route::post('/portal/manage-jobs/{id}/{action}', [EmployerController::class, 'changeStatus'])->whereUuid('id')->whereIn('action', ['close', 'reopen']);
+});
+
+// Placement Office and administrators (C# staff pages).
+Route::middleware(['role:Admin,PlacementOfficer', 'throttle:workflow'])->group(function () {
+    Route::get('/staff', [StaffController::class, 'index']);
+    Route::post('/staff/employers/{id}/verify', [StaffController::class, 'verify'])->whereUuid('id');
+    Route::post('/staff/jobs/{id}/approve', [StaffController::class, 'approve'])->whereUuid('id');
+    Route::get('/staff/reports', [StaffController::class, 'reports']);
+    Route::get('/staff/reports.csv', [StaffController::class, 'reportsCsv']);
+    Route::get('/staff/activity', [StaffController::class, 'activity']);
+    Route::get('/staff/operations', [StaffController::class, 'operations']);
+    Route::post('/staff/operations/screen', [StaffController::class, 'screen'])->middleware('throttle:chat');
+});
+Route::middleware(['role:Admin', 'throttle:workflow'])->group(function () {
+    Route::get('/staff/users', [StaffController::class, 'users']);
+    Route::post('/staff/users/{id}/state', [StaffController::class, 'userState'])->whereUuid('id');
+    Route::get('/staff/alumni', [StaffController::class, 'alumni']);
 });

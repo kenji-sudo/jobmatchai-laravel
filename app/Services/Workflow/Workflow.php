@@ -42,7 +42,7 @@ class Workflow
     public function __construct(private PiiMasker $masker, private AcademicRecords $academic) {}
 
     /** Excludes seeded demo applications from @demo.example accounts, as C# does. */
-    private function realApplications(): Builder
+    public function realApplications(): Builder
     {
         return RecruitmentApplication::query()->where(fn ($q) => $q->where('CoverNote', 'not like', 'DEMO%')
             ->orWhereNotExists(fn ($s) => $s->from('users')->whereColumn('users.id', 'RecruitmentApplications.CandidateUserId')->where('users.email', 'like', '%@demo.example')));
