@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\AcademicRecordsController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\CareerCenterController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\EmployerController;
+use App\Http\Controllers\FeedController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SampleDataController;
 use App\Http\Controllers\SkillCatalogController;
@@ -162,4 +164,30 @@ Route::middleware(['role:Admin', 'throttle:workflow'])->group(function () {
     Route::get('/staff/users', [StaffController::class, 'users']);
     Route::post('/staff/users/{id}/state', [StaffController::class, 'userState'])->whereUuid('id');
     Route::get('/staff/alumni', [StaffController::class, 'alumni']);
+});
+
+// Feed: verified employers and the Placement Office post; everyone signed in reacts (C# FeedController).
+Route::middleware(['role', 'throttle:workflow'])->group(function () {
+    Route::get('/feed', [FeedController::class, 'index']);
+    Route::post('/feed', [FeedController::class, 'publish']);
+    Route::post('/feed/{id}/delete', [FeedController::class, 'delete'])->whereUuid('id');
+    Route::post('/feed/{id}/like', [FeedController::class, 'like'])->whereUuid('id');
+    Route::post('/feed/{id}/comments', [FeedController::class, 'comment'])->whereUuid('id');
+    Route::post('/feed/comments/{id}/delete', [FeedController::class, 'deleteComment'])->whereUuid('id');
+    Route::post('/feed/{id}/report', [FeedController::class, 'report'])->whereUuid('id');
+    Route::post('/feed/follow/{employerId}', [FeedController::class, 'follow'])->whereUuid('employerId');
+});
+Route::middleware(['role:Admin,PlacementOfficer', 'throttle:workflow'])->group(function () {
+    Route::get('/staff/feed', [FeedController::class, 'reports']);
+    Route::post('/staff/feed/{id}/hide', [FeedController::class, 'hide'])->whereUuid('id');
+    Route::post('/staff/feed/reports/{id}/dismiss', [FeedController::class, 'dismiss'])->whereUuid('id');
+});
+
+// Jay-Jay assistant (Gemini, server-side key, 10 messages/min per account).
+Route::middleware(['role'])->group(function () {
+    Route::get('/portal/assistant', [AssistantController::class, 'index']);
+    Route::get('/portal/assistant/state', [AssistantController::class, 'state']);
+    Route::post('/portal/assistant', [AssistantController::class, 'send'])->middleware('throttle:chat');
+    Route::delete('/portal/assistant', [AssistantController::class, 'clear']);
+    Route::post('/portal/assistant/clear', [AssistantController::class, 'clear']);
 });
