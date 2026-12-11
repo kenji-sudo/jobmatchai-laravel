@@ -20,7 +20,18 @@
       const mark = document.createElement('span');
       mark.className = 'jm-required-mark';
       mark.setAttribute('aria-hidden', 'true');
-      label.insertBefore(mark, label.firstChild ? label.firstChild.nextSibling : null);
+      const first = label.firstChild;
+      if (first && first.nodeType === Node.TEXT_NODE && first.textContent.trim()) {
+        // Keep the label text and its * together, so grid labels do not put the * on a row of its own.
+        const text = document.createElement('span');
+        text.className = 'jm-label-text';
+        label.insertBefore(text, first);
+        text.appendChild(document.createTextNode(first.textContent.trim()));
+        label.removeChild(first);
+        text.appendChild(mark);
+      } else {
+        label.insertBefore(mark, first ? first.nextSibling : null);
+      }
     }
   });
   // Errors the server returned after a failed post (see Views/Shared/_FormErrors.cshtml).
