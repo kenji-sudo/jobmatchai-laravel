@@ -196,12 +196,12 @@
         {
           "name": "Ranking model: RF claim vs. weighted formula",
           "done": false,
-          "desc": "Either describe the additive XAI model in Ch. 2/3 or commit a trained model. See docs/ANALYSIS.md G1–G2."
+          "desc": "Both the C# system and the Laravel migration use the weighted formula (skills 50, program 25, certifications 15, experience 10). Describe it in Ch. 2/3 as a weighted formula with additive per-criterion contributions (not Random Forest, not SHAP), or train, commit and evaluate a model. See docs/ANALYSIS.md G1–G2."
         },
         {
           "name": "Implement or remove interview unmasking claim (C#)",
           "done": false,
-          "desc": "Missing in the C# system; implemented in the Laravel port."
+          "desc": "Not in the C# system, and not in the migrated Laravel version (only the earlier Laravel prototype had it). Both reveal details from Shortlisted onward. Decide: implement in both, or remove the claim from the manuscript. See docs/MIGRATION-REPORT.md."
         },
         {
           "name": "Embeddings/ONNX and Presidio wiring",
@@ -212,6 +212,11 @@
           "name": "Database: PostgreSQL + pgvector vs. SQLite",
           "done": false,
           "desc": "G5"
+        },
+        {
+          "name": "Thesis wording: REST API (JWT) applies to the C# version only",
+          "done": false,
+          "desc": "The Laravel version serves the same pages without a separate REST API. See docs/MIGRATION-REPORT.md D1."
         }
       ]
     },
@@ -220,11 +225,13 @@
       "cards": [
         {
           "name": "Laravel 13 port: 9-table schema, 3 portals, AI pipeline, API",
-          "done": true
+          "done": true,
+          "desc": "Earlier prototype (Dec 10). Replaced by the C# parity migration below."
         },
         {
           "name": "Automated tests (21 tests / 198 assertions)",
-          "done": true
+          "done": true,
+          "desc": "Earlier prototype's tests. Current results: 46 tests / 458 assertions (below)."
         },
         {
           "name": "Configure SMTP for verification emails",
@@ -237,6 +244,62 @@
         {
           "name": "Optional: all-MiniLM-L6-v2 embedding server + Presidio containers",
           "done": false
+        },
+        {
+          "name": "Laravel migration of the C# system (same schema, pages, design, rules)",
+          "due": "2026-12-11",
+          "done": true,
+          "desc": "Branch migration/csharp-parity on GitHub. Public, student, alumni, employer, staff, feed and Jay-Jay pages. Route comparison and 5-role crawl in docs/TEST-REPORT.md."
+        },
+        {
+          "name": "PostgreSQL test on a separate database",
+          "due": "2026-12-11",
+          "done": true,
+          "desc": "Full suite on PostgreSQL 16 (46/46). Migration onto the C# schema leaves the 29 C# tables unchanged; C#-hashed accounts sign in. docs/evidence/pg-migration-rehearsal.txt"
+        },
+        {
+          "name": "Data migration: backup, rehearsal, apply, rollback",
+          "due": "2026-12-11",
+          "done": true,
+          "desc": "tools/migrate-from-csharp.sh and docs/DATA-MIGRATION.md. Tested on a simulated database with test rows."
+        },
+        {
+          "name": "Automated tests: 46 tests / 458 assertions (SQLite + PostgreSQL)",
+          "due": "2026-12-11",
+          "done": true,
+          "desc": "docs/evidence/phpunit-sqlite.txt, docs/evidence/phpunit-pgsql.txt"
+        },
+        {
+          "name": "Test report, migration report, thesis traceability",
+          "due": "2026-12-11",
+          "done": true,
+          "desc": "docs/TEST-REPORT.md, docs/MIGRATION-REPORT.md"
+        },
+        {
+          "name": "Docker image and deployment guide",
+          "due": "2026-12-11",
+          "done": true,
+          "desc": "Built and run against PostgreSQL: docs/evidence/docker-run.txt. Guide: docs/DEPLOYMENT.md."
+        },
+        {
+          "name": "Run the Windows/Laragon setup script on a team PC",
+          "done": false,
+          "desc": "tools/setup-windows.ps1 is written but has not been run on Windows yet."
+        },
+        {
+          "name": "Set GEMINI_API_KEY on the server and check Jay-Jay live (English and Filipino)",
+          "done": false,
+          "desc": "Only faked Gemini responses were tested; no key was available in development."
+        },
+        {
+          "name": "Review and merge migration/csharp-parity into main (Render redeploys)",
+          "done": false,
+          "desc": "The live Render site still runs main (the earlier version)."
+        },
+        {
+          "name": "Rehearse the data migration on a copy of the real C# database",
+          "done": false,
+          "desc": "Follow docs/DATA-MIGRATION.md. Keep the backup off GitHub."
         }
       ]
     },
@@ -247,7 +310,7 @@
           "name": "C# system on Azure VM (Docker Compose + PostgreSQL + Caddy HTTPS)",
           "due": "2026-12-16",
           "done": false,
-          "desc": "deploy/azure: provision-vm.sh → start.sh → check.sh → staff.sh create. Tested locally against PostgreSQL 16."
+          "desc": "Blocked: no Azure subscription (sign-in error AADSTS530035). deploy/azure: provision-vm.sh → start.sh → check.sh → staff.sh create. Tested locally against PostgreSQL 16."
         },
         {
           "name": "Create Placement Office account on the C# deployment",
@@ -259,7 +322,7 @@
           "name": "Laravel system on Azure App Service (container via ACR)",
           "due": "2026-12-16",
           "done": false,
-          "desc": "bash deploy/azure/deploy-appservice.sh; set MAIL_* and ADMIN_* settings."
+          "desc": "Blocked: no Azure subscription (sign-in error AADSTS530035). The Laravel demo runs on Render instead. The kit stays in deploy/azure."
         },
         {
           "name": "Configure SMTP (Gmail App Password) for both systems",
@@ -270,6 +333,11 @@
           "name": "Post-deployment walkthrough of all 10 panel revisions on the live URLs",
           "due": "2026-12-16",
           "done": false
+        },
+        {
+          "name": "Laravel demo on Render (main branch)",
+          "done": true,
+          "desc": "https://jobmatchai-laravel.onrender.com — free plan; SQLite data resets on redeploy."
         }
       ]
     }
