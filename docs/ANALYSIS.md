@@ -26,31 +26,41 @@ and applicant identity stays masked until the employer requests an interview and
 | G10 | Semantic Kernel for skill extraction | Semantic Kernel is wired to **Google Gemini** (Jay-Jay chat assistant); Gemini is barely mentioned in the paper. | Medium |
 | G11 | Final defense date | Approval sheet: **Dec 09, 2026**; Gantt (Appendix L): **2026-12-11**. | Low — fix one |
 
-Recommendation for the manuscript: either (a) describe the ranking honestly as a transparent weighted model whose
-per-criterion contributions are exact Shapley values (true for additive models), or (b) train and commit the RF model
-and wire the ONNX/Presidio services before claiming them. The Laravel port implements (a) plus real cosine similarity.
+Recommendation for the manuscript: describe the ranking honestly as a transparent weighted formula with additive
+per-criterion contributions, and do not call it a Random Forest or call the contributions SHAP values,
+unless a model is actually trained, committed and evaluated. The C# system and the Laravel migration both
+implement the weighted formula.
 
-## 3. Laravel conversion (this repository)
+## 3. Laravel migration (this repository)
 
-Follows the thesis ERD exactly (9 tables) plus `company_profiles` and `portfolio_items` from the panel revisions.
-Implements G6 (unmasking with candidate approval), real 384-d cosine similarity (local hashing by default, or
-all-MiniLM-L6-v2 over HTTP), Presidio-over-REST with built-in fallback masking, and an additive XAI model.
-21 automated tests / 198 assertions pass. See README.md.
+*Updated 11 December 2026.* An earlier Laravel prototype in this repository followed the thesis ERD (9 tables,
+hashed embeddings, an unmasking flow). It was **replaced** by a migration of the C# system itself, so that both
+versions behave the same and use one database:
+
+- the same PostgreSQL schema (table and column names identical to the EF Core model; existing C# databases are used as they are);
+- the same pages and design (Razor views converted to Blade, with the original CSS, JavaScript and images);
+- the same rules (matching weights, publication rules, staff permissions, verification codes, password hashes).
+
+Consequences for the gaps in section 2:
+- G1, G2, G3, G5, G7, G8 and G10 describe the C# system, and now describe the Laravel version too.
+- G6 (interview unmasking) is not implemented in either version. Portfolio links and resume details are revealed to an employer from the Shortlisted status onward, as in C#.
+
+The full comparison, thesis traceability and discrepancy list are in [`MIGRATION-REPORT.md`](MIGRATION-REPORT.md).
 
 ## 4. Panel revisions (final defense, 9 Dec 2026 — 1 week to comply, due 16 Dec 2026)
 
-| # | Panel comment | Done in Laravel | How |
+| # | Panel comment | Laravel (migrated) | How |
 |---|---|---|---|
-| 1 | Numbers, symbols and spaces in names | ✅ | `PersonName` rule on registration, profile edit and contact person: letters (incl. ñ/accents) and single spaces only; browser also strips invalid characters while typing. Company names allow only `& . , ' -`. |
-| 2 | After verification, immediately set up company profile | ✅ | Email verification added; the verification link sends employers straight to **Company Profile setup**; the employer portal is locked until it is completed. |
-| 3 | Dropdown in Industry | ✅ | 22-item industry list (`config/industries.php`). |
-| 4 | Career center inputs data instead of employer | ✅ | Admin is now **Career Center (Admin)**: add partner companies, encode vacancies for them (published immediately, `posted_by` recorded), review applicants. |
-| 5 | Portfolio in students | ✅ | Portfolio page (title, type, year, description, link). Employers see it masked; links appear only after unmasking. |
-| 6 | Curriculum – not applicable | ✅ | Curriculum eligibility/notes (C# fields) are not in the Laravel job form. |
-| 7 | Highlight required fields if can't post | ✅ | Red-outlined fields with the message under each, `*` on required labels, error summary, auto-scroll to first error. |
-| 8 | Required skills must be required | ✅ | A vacancy cannot be saved without at least one skill set to *Required*. |
-| 9 | Breakdown must have percentages | ✅ | Breakdown table: Requirement met %, Weight %, Contribution %, Total. |
-| 10 | Other job-posting data not needed | ✅ | Removed experience level, curriculum, insurance/salary-period fields; kept title, description, type, location, deadline, min. experience, optional salary, target programs, skills. |
+| 1 | Numbers, symbols and spaces in names | ✅ | `PersonName` rule on registration, profile and contact-person fields (letters including ñ and accents, single spaces). `CompanyName` rule for companies. |
+| 2 | After verification, immediately set up company profile | ✅ | A verified registration sends employers to `/portal/company`. Vacancies are locked until the company profile exists. |
+| 3 | Dropdown in Industry | ✅ | `Industries::ALL` (22 items), enforced on the server |
+| 4 | Career center inputs data instead of employer | ✅ | `/staff/encode`: companies and vacancies. A Placement Officer's entries are verified and published at once; an Admin's need review. |
+| 5 | Portfolio in students | ✅ | `/portal/portfolio`. Employers see links only from Shortlisted onward. |
+| 6 | Curriculum – not applicable | ✅ | Not in the vacancy form. The columns are kept for existing records. |
+| 7 | Highlight required fields if can't post | ✅ | Server field errors are highlighted (`partials/form-errors` + `jobmatch-panel-revisions.js`). |
+| 8 | Required skills must be required | ✅ | "Select at least one required skill." (vacancy form and encode form) |
+| 9 | Breakdown must have percentages | ✅ | `partials/match-breakdown`: columns Met, Weight, Contribution and Total match, all in percent |
+| 10 | Other job-posting data not needed | ✅ | Benefits, insurance and salary-period fields removed from the forms. The columns are kept. |
 
 ### Same revisions applied to the C# system (JobMatchAI-csharp.zip)
 
@@ -67,4 +77,4 @@ all-MiniLM-L6-v2 over HTTP), Presidio-over-REST with built-in fallback masking, 
 | 9 | `_MatchBreakdown`: Met %, Weight %, Contribution %, Total |
 | 10 | Benefits, HMO, life insurance, salary period removed from the forms |
 
-Checks: 225 API/database + 231 web (C#), 23 tests / 207 assertions (Laravel).
+Checks at the time of the C# revisions: 225 API/database + 231 web (C#). Current Laravel results: [`TEST-REPORT.md`](TEST-REPORT.md).

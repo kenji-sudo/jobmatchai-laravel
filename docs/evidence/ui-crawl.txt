@@ -1,0 +1,28 @@
+# Browser checks with Playwright (Chromium) against `php artisan serve` on a scratch SQLite database
+# holding one test account per role (visual.<role>@example.test). Run 2026-12-11 in the development container.
+
+## Every navigation/sidebar link, signed in as each role (1366x900)
+student checked 18 links
+alumni checked 17 links
+employer checked 15 links
+officer checked 18 links
+admin checked 20 links
+no 4xx/5xx or console errors
+(The proxy refused www.openstreetmap.org: the About page map embed is blocked by the sandbox network policy.)
+
+## Phone viewport (Playwright "iPhone 13"): horizontal overflow = scrollWidth - innerWidth
+student /jobs horizontal overflow px: 0
+student /portal/recommendations horizontal overflow px: 0
+student /portal/resume horizontal overflow px: 0
+employer /portal/manage-jobs horizontal overflow px: 0
+officer /staff horizontal overflow px: 0
+Observation: on phones the floating Jay-Jay button (original C# CSS) can cover the right edge of a list item
+(see screenshots/m_employer_portal_manage-jobs.jpg). Not changed, to keep the original design.
+
+## CSRF and roles on a running server
+POST /login without CSRF token: 419
+POST /login with token: 302 -> /dashboard
+signed-in POST /feed without token: 419
+student -> /staff: 403
+student -> /portal/manage-jobs: 403
+GET /health: {"app":"JobMatch.Laravel","ready":true,"geminiConfigured":false}   (no key or secret in the response)

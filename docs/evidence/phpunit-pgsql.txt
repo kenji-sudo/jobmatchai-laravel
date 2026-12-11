@@ -1,0 +1,62 @@
+# DB_CONNECTION=pgsql DB_DATABASE=jm_tests_evidence php vendor/bin/phpunit --testdox — 2026-12-11T00:13:16Z
+PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+PHPUnit 12.5.48 by Sebastian Bergmann and contributors.
+Runtime:       PHP 8.3.6
+Configuration: /home/user/gh-jobmatchai-laravel/phpunit.xml
+Time: 00:04.429, Memory: 71.00 MB
+Account Security (Tests\Feature\AccountSecurity)
+ ✔ An account hashed by the csharp system signs in
+ ✔ Deactivated accounts cannot sign in
+ ✔ Registration needs the newest email code and a resend invalidates the old one
+ ✔ A code locks after five wrong attempts
+ ✔ Password reset by email code without revealing accounts
+ ✔ Sign in is rate limited
+ ✔ Match score uses 50 25 15 10 weights normalised to specified criteria
+ ✔ Error pages use the jobmatch design
+Candidate Workflow (Tests\Feature\CandidateWorkflow)
+ ✔ Alumni pages render and profile saves
+ ✔ Employment history validates dates and is owner scoped
+ ✔ Portfolio rejects script links and caps entries
+ ✔ Account name rejects digits
+ ✔ Application lifecycle messages audits and placement
+ ✔ Cannot apply to unapproved vacancy
+ ✔ Support request and staff resolution
+Employer Portal (Tests\Feature\EmployerPortal)
+ ✔ Company profile is required before vacancies and validates fields
+ ✔ Editing a verified company sends it back for review
+ ✔ Vacancy rules skills deadline and salary
+ ✔ Only the owner can edit close and reopen and edits reset approval
+Feed And Assistant (Tests\Feature\FeedAndAssistant)
+ ✔ Only verified employers and staff post and hidden or unverified posts disappear
+ ✔ Like comment follow report and moderation
+ ✔ Assistant needs setup consent and keeps history
+ ✔ Assistant sends only the last ten turns
+Panel Revisions (Tests\Feature\PanelRevisions)
+ ✔ A new employer goes straight to company profile setup
+ ✔ Vacancy form omits removed fields but keeps the columns
+ ✔ Portfolio links are revealed to the employer only from shortlisted
+Resume Parsing (Tests\Feature\ResumeParsing)
+ ✔ Docx drawing offsets and fallback copies are not read as text
+ ✔ Hyphen and space between words match alike
+Staff Tools (Tests\Feature\StaffTools)
+ ✔ Placement officer encodes a verified company and published vacancy
+ ✔ An admin encodes but does not verify or publish
+ ✔ Skills catalog add edit remove and starter
+ ✔ Roster upload and template
+ ✔ Sample data is only removed never created
+Staff Workspace (Tests\Feature\StaffWorkspace)
+ ✔ Staff pages render and roles are enforced
+ ✔ Only a placement officer verifies and approves after review
+ ✔ Account state rules
+ ✔ Csv export is private and guards formulas
+Student Portal (Tests\Feature\StudentPortal)
+ ✔ Student pages render without a profile
+ ✔ Other roles cannot open student tools
+ ✔ Guests are sent to login
+ ✔ Career program creates placeholder profile without registrar fields
+ ✔ Resume upload masks text links catalog skills and skips unknown ones
+ ✔ Resume upload rejects other file types
+ ✔ Certification step is optional when none detected
+ ✔ Skill and certification crud is scoped to owner
+ ✔ Recommendations show percentage breakdown
+OK (46 tests, 458 assertions)

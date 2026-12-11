@@ -41,8 +41,13 @@ c_sharp_schema() {
 
 verify_checksum() {
   local dump="$1"
-  [[ -f "$dump.sha256" ]] || { echo "Note: no $dump.sha256 next to the backup; checksum not verified."; return 0; }
-  (cd "$(dirname "$dump")" && sha256sum -c --quiet "$(basename "$dump").sha256") || die "Checksum mismatch: $dump"
+  if [[ ! -f "$dump.sha256" ]]; then
+    [[ "${ALLOW_UNVERIFIED_BACKUP:-}" == "1" ]] || die "No $dump.sha256 next to the backup. Use a backup made by this tool, or set ALLOW_UNVERIFIED_BACKUP=1 for one you have checked yourself."
+    echo "Warning: checksum not verified (ALLOW_UNVERIFIED_BACKUP=1)."
+  else
+    (cd "$(dirname "$dump")" && sha256sum -c --quiet "$(basename "$dump").sha256") || die "Checksum mismatch: $dump"
+  fi
+  pg_restore --list "$dump" >/dev/null 2>&1 || die "Not a readable pg_dump custom-format backup: $dump"
 }
 
 backup() {
@@ -51,8 +56,10 @@ backup() {
   mkdir -p "$BACKUP_DIR"
   ts="$(date -u +%Y%m%dT%H%M%SZ)"
   file="$BACKUP_DIR/${db}-${ts}.dump"
-  pg_dump --format=custom --no-owner --file="$file" "$db"
-  pg_restore --list "$file" >/dev/null || die "The backup file could not be read back: $file"
+  # Written under a temporary name and renamed only once it reads back, so a failed dump never looks like a backup.
+  pg_dump --format=custom --no-owner --file="$file.partial" "$db" || { rm -f -- "$file.partial"; die "pg_dump failed; no backup was written."; }
+  pg_restore --list "$file.partial" >/dev/null || { rm -f -- "$file.partial"; die "The backup could not be read back; nothing was kept."; }
+  mv "$file.partial" "$file"
   (cd "$BACKUP_DIR" && sha256sum "$(basename "$file")" > "$(basename "$file").sha256")
   chmod 600 "$file" "$file.sha256"
   echo "Backup written: $file"

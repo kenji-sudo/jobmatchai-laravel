@@ -1,0 +1,66 @@
+# Docker image built from this repository's Dockerfile, run against a scratch PostgreSQL 16 database — 2026-12-11T00:14:58Z
+# Sandbox note: Docker Hub rate-limited this environment (HTTP 429), so php:8.3-apache came from the AWS ECR Public mirror of the same official image,
+# and composer:2 was a local stand-in (php:8.3-apache + Composer 2 + the sandbox proxy CA). The Dockerfile itself is unchanged.
+$ docker run -e DB_CONNECTION=pgsql -e RUN_MIGRATIONS=true -e ADMIN_EMAIL=docker.admin@example.test -e ADMIN_PASSWORD=*** jobmatchai-laravel
+   INFO  Preparing database.  
+  Creating migration table ....................................... 6.38ms DONE
+   INFO  Running migrations.  
+  0001_01_01_000001_create_cache_table ........................... 9.65ms DONE
+  0001_01_01_000002_create_jobs_table ........................... 10.53ms DONE
+  2026_12_11_000001_create_jobmatch_core_schema ................ 165.25ms DONE
+  2026_12_11_000002_create_laravel_support_tables ............... 15.88ms DONE
+Admin account docker.admin@example.test created.
+You can now remove ADMIN_PASSWORD from the host settings.
+   INFO  Configuration cached successfully.  
+   INFO  Routes cached successfully.  
+   INFO  Blade templates cached successfully.  
+[Fri Dec 11 00:14:58.086059 2026] [mpm_prefork:notice] [pid 1:tid 1] AH00163: Apache/2.4.71 (Debian) configured -- resuming normal operations
+[Fri Dec 11 00:14:58.086094 2026] [core:notice] [pid 1:tid 1] AH00094: Command line: 'apache2 -D FOREGROUND'
+
+$ docker exec jm-ev php -m | grep -E "pdo_pgsql|sodium|zip"
+pdo_pgsql
+sodium
+zip
+
+# Public pages
+GET /up 200
+GET / 200
+GET /login 200
+GET /register 200
+GET /jobs 200
+GET /about 200
+GET /skills 200
+GET /getting-started 200
+GET /privacy 200
+GET /no-such-page 404
+
+# CSRF
+POST /login without token: 419
+
+# Sign in as the bootstrapped administrator
+POST /login: 302 -> http://127.0.0.1:8098/dashboard
+GET /staff 200
+GET /staff/users 200
+GET /staff/reports 200
+GET /staff/reports.csv 200
+GET /staff/activity 200
+GET /staff/operations 200
+GET /staff/encode 200
+GET /staff/skills 200
+GET /staff/academic-records 200
+GET /staff/feed 200
+GET /staff/alumni 200
+GET /feed 200
+GET /portal/assistant 200
+GET /jobs 200
+
+$ docker exec jm-ev php artisan jobmatch:migration-check | tail
+| Unrecognised         | 0        |
++----------------------+----------+
++-------+----------+
+| Role  | Accounts |
++-------+----------+
+| Admin | 1        |
++-------+----------+
+Active administrators: 1
+Check passed.

@@ -1,0 +1,172 @@
+# PostgreSQL migration rehearsal — 2026-12-11T00:14:15Z
+# Scratch PostgreSQL cluster in the development container. Test rows only; no real data.
+PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+
+$ createdb jm_sim; psql -d jm_sim -f csharp-create.sql      # EF Core create script of the C# system
+C# tables: 29
+$ insert 2 test accounts; password_hash produced by the C# Argon2PasswordHasher for the test password "Password123"
+inserted
+
+$ tools/migrate-from-csharp.sh backup jm_sim
+Backup written: jm_sim-20261211T001415Z.dump
+Checksum:       27519483c2046d2165b83a51a6eee19b17f13e094795e7e8f6fee4dac5ce239d
+Keep this file off the web server and out of Git (it contains personal data and password hashes).
+
+$ tools/migrate-from-csharp.sh rehearse <backup> jm_sim_rehearsal
+== Before migrating (jm_sim_rehearsal)
++-------------------------+------+
+| Table | Rows |
++-------------------------+------+
+| users | 2 |
++-------------------------+------+
++----------------------+----------+
+| Password hash format | Accounts |
++----------------------+----------+
+| C# Argon2id | 2 |
+| PHP password_hash | 0 |
+| Unrecognised | 0 |
++----------------------+----------+
++------------------+----------+
+| Role | Accounts |
++------------------+----------+
+| PlacementOfficer | 1 |
+| Student | 1 |
++------------------+----------+
+Active administrators: 0
+Check passed.
+
+ INFO Preparing database. 
+
+ Creating migration table .. 7.61ms DONE
+
+ INFO Running migrations. 
+
+ 0001_01_01_000001_create_cache_table .. 7.51ms DONE
+ 0001_01_01_000002_create_jobs_table .. 9.73ms DONE
+ 2026_12_11_000001_create_jobmatch_core_schema .. 9.20ms DONE
+ 2026_12_11_000002_create_laravel_support_tables .. 14.57ms DONE
+
+== After migrating (jm_sim_rehearsal)
++-------------------------+------+
+| Table | Rows |
++-------------------------+------+
+| users | 2 |
++-------------------------+------+
++----------------------+----------+
+| Password hash format | Accounts |
++----------------------+----------+
+| C# Argon2id | 2 |
+| PHP password_hash | 0 |
+| Unrecognised | 0 |
++----------------------+----------+
++------------------+----------+
+| Role | Accounts |
++------------------+----------+
+| PlacementOfficer | 1 |
+| Student | 1 |
++------------------+----------+
+Active administrators: 0
+Check passed.
+C# tables: schema unchanged.
+C# tables: row counts unchanged.
+New tables: assistant_messages, cache, cache_locks, failed_jobs, job_batches, jobs, migrations, privacy_acknowledgements, registration_codes, sessions
+Rehearsal passed. Point a test copy of the app at jm_sim_rehearsal and sign in with a known account before applying.
+
+$ echo APPLY | tools/migrate-from-csharp.sh apply jm_sim
+This migrates the database 'jm_sim' on 127.0.0.1. A fresh backup is taken first.
+Have you run 'rehearse' on a copy and signed in to the test copy successfully?
+Backup written: jm_sim-20261211T001416Z.dump
+Checksum:       361ab3f3796510abf9efef8ace30d4f17ea4a4013b6deb47c27255924242234b
+Keep this file off the web server and out of Git (it contains personal data and password hashes).
+
+ INFO Preparing database. 
+
+ Creating migration table .. 7.09ms DONE
+
+ INFO Running migrations. 
+
+ 0001_01_01_000001_create_cache_table .. 6.68ms DONE
+ 0001_01_01_000002_create_jobs_table .. 9.40ms DONE
+ 2026_12_11_000001_create_jobmatch_core_schema .. 10.81ms DONE
+ 2026_12_11_000002_create_laravel_support_tables .. 13.77ms DONE
+
++-------------------------+------+
+| Table | Rows |
++-------------------------+------+
+| users | 2 |
++-------------------------+------+
++----------------------+----------+
+| Password hash format | Accounts |
++----------------------+----------+
+| C# Argon2id | 2 |
+| PHP password_hash | 0 |
+| Unrecognised | 0 |
++----------------------+----------+
++------------------+----------+
+| Role | Accounts |
++------------------+----------+
+| PlacementOfficer | 1 |
+| Student | 1 |
++------------------+----------+
+Active administrators: 0
+Check passed.
+Applied. If anything is wrong:  tools/migrate-from-csharp.sh rollback jm_sim-20261211T001416Z.dump jm_sim
+
+$ php artisan serve (DB_DATABASE=jm_sim) and sign in over HTTP with the C#-hashed test accounts
+POST /login test.student@example.test password=wrong: 302 -> http://127.0.0.1:8093/login ; GET /dashboard: 302
+POST /login test.student@example.test password=correct: 302 -> http://127.0.0.1:8093/dashboard ; GET /dashboard: 200
+POST /login test.officer@example.test password=correct: 302 -> http://127.0.0.1:8093/dashboard ; GET /dashboard: 302
+Stored hashes unchanged: t
+
+$ psql -d jm_sim -c "insert into assistant_messages ..."      # a row written after the apply-time backup
+inserted
+
+$ echo ROLLBACK | tools/migrate-from-csharp.sh rollback <apply-time backup> jm_sim
+This replaces EVERYTHING in 'jm_sim' on 127.0.0.1 with the contents of jm_sim-20261211T001416Z.dump.
+Records created after that backup will be lost. Stop the web application first.
+NOTICE:  drop cascades to 39 other objects
+DETAIL:  drop cascades to table academic_records
+drop cascades to table candidate_resumes
+drop cascades to table users
+drop cascades to table "WorkflowAudits"
+drop cascades to table candidate_skills
+drop cascades to table alumni
+drop cascades to table employers
+drop cascades to table portfolio_items
+drop cascades to table refresh_tokens
+drop cascades to table students
+drop cascades to table employment_histories
+drop cascades to table skills
+drop cascades to table company_follows
+drop cascades to table "EmployerVerifications"
+drop cascades to table job_postings
+drop cascades to table certifications
+drop cascades to table internships
+drop cascades to table student_skills
+drop cascades to table feed_posts
+drop cascades to table job_skills
+drop cascades to table "JobApprovals"
+drop cascades to table match_results
+drop cascades to table placement_records
+drop cascades to table "RecruitmentApplications"
+drop cascades to table feed_comments
+drop cascades to table feed_reactions
+drop cascades to table feed_reports
+drop cascades to table "Conversations"
+drop cascades to table "InboxMessages"
+drop cascades to table migrations
+drop cascades to table cache
+drop cascades to table cache_locks
+drop cascades to table jobs
+drop cascades to table job_batches
+drop cascades to table failed_jobs
+drop cascades to table sessions
+drop cascades to table registration_codes
+drop cascades to table privacy_acknowledgements
+drop cascades to table assistant_messages
+DROP SCHEMA
+CREATE SCHEMA
+Restored jm_sim from jm_sim-20261211T001416Z.dump.
+Tables after rollback: 29  (29 = C# tables only)
+assistant_messages after rollback: absent
+Accounts after rollback: test.officer@example.test PlacementOfficer, test.student@example.test Student

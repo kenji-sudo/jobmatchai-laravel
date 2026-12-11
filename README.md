@@ -1,62 +1,78 @@
-# WCC JobMatchAI — Laravel edition
+# WCC JobMatchAI (Laravel)
 
-A Laravel 13 / PHP 8.3 port of **JobMatchAI**, the explainable-AI job recommendation platform for
-World Citi Colleges – Quezon City graduating students, alumni and participating employers
-(thesis: *JobMatchAI: An Explainable Artificial Intelligence-Based Career Intelligence Platform…*, Dec 2026).
+The JobMatchAI career platform of World Citi Colleges (Quezon City), migrated from the original C# ASP.NET Core system to **Laravel 13 / PHP 8.3**.
 
-The original C#/ASP.NET Core system is the source; this port follows the **thesis design** (Figure 3 ERD,
-Figure 5 DFD, Figure 6 UML) wherever the two differ. See `docs/ANALYSIS.md` for the full comparison.
+It keeps:
+- the same design (WCC blue and teal theme, Jay-Jay mascot, the original CSS, JavaScript and images, Razor views converted to Blade);
+- the same pages for students, alumni, employers, Placement Officers and administrators;
+- the same PostgreSQL schema.
 
-## Modules (thesis scope → Laravel code)
+Accounts from the C# database sign in with their existing passwords.
 
-| Thesis module | Laravel implementation |
-| --- | --- |
-| Resume parsing (PdfPig / OpenXML SDK) | `ResumeTextExtractor` — `smalot/pdfparser` for PDF, `ZipArchive` for DOCX. Text-based files only, no OCR. |
-| Early-screening privacy masking (Presidio) | `PiiMasker` — calls Presidio analyzer/anonymizer REST when `PII_DRIVER=presidio`; always also masks the profile's own name/address, emails, PH phone numbers, URLs and header addresses. |
-| Skills ontology mapping (Semantic Kernel) | `SkillExtractor` + `skills_ontology` table (canonical names + aliases, admin-managed). Whole-word matching ported from the C# engine. |
-| 384-d embeddings + cosine similarity (ONNX all-MiniLM-L6-v2) | `EmbeddingService` — `EMBEDDING_DRIVER=http` calls a sentence-transformers server running all-MiniLM-L6-v2; default `local` uses a 384-d hashed bag-of-words vector (no model download, but not semantic). |
-| Predictive ranking + SHAP (ML.NET Random Forest) | `MatchingEngine` — weighted additive model (required skills, semantic similarity, program, certifications, experience) ported from the C# `MatchingEngineService`. Contributions are exact Shapley values for this additive model. **No Random Forest** — the trained model was not in the C# repository either. |
-| Role-based portals + JWT | Session auth for the three web portals (`job_seeker`, `employer`, `admin`); Sanctum tokens for the REST API. |
-| Application tracking + interview unmasking | `job_applications` with `submitted → shortlisted → interview_requested / withdrawn`; identity is revealed only after the employer requests an interview **and** the candidate approves (both timestamps logged). |
+| Document | Contents |
+|---|---|
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Settings; Docker, Render, Windows/Laragon and Linux setup |
+| [`docs/DATA-MIGRATION.md`](docs/DATA-MIGRATION.md) | Moving the C# PostgreSQL data: backup, rehearsal on a separate database, apply, rollback |
+| [`docs/MIGRATION-REPORT.md`](docs/MIGRATION-REPORT.md) | C# ↔ Laravel comparison, thesis traceability, discrepancies |
+| [`docs/TEST-REPORT.md`](docs/TEST-REPORT.md) | Test table: automated, runtime and static-review results with evidence |
+| [`docs/ANALYSIS.md`](docs/ANALYSIS.md) | Thesis vs. code analysis and the panel revisions |
 
-## Panel revisions (final defense, Dec 9 2026)
+## What it does
 
-All ten panel comments are implemented — name validation (no numbers/symbols/double spaces), company-profile setup
-right after email verification, industry dropdown, Career Center encoding of companies and vacancies, student
-portfolio, curriculum and other unneeded job fields removed, highlighted required fields, mandatory required skill,
-and percentages in the breakdown. Details: `docs/ANALYSIS.md` §4.
+- **Accounts:**
+  - Registration with a six-digit e-mail code. A resend invalidates the old code; a code expires after 10 minutes and locks after 5 wrong tries.
+  - Password reset by e-mail code, without revealing whether an address has an account.
+  - Argon2id hashes in the C# format.
+  - Rate limits, CSRF protection, and five roles: Student, Alumni, Employer, PlacementOfficer, Admin.
+- **Students and alumni:**
+  - Profiles with only the necessary required fields. The C# columns are kept.
+  - Skills, certifications, employment history and portfolio.
+  - Resume upload: a text-based PDF or DOCX is extracted, then reviewed and corrected, then saved. The certification step is skipped when none are found. Scanned/image-only resumes are **not** supported (no OCR).
+- **Matching:**
+  - A transparent weighted formula: required skills 50, program 25, certifications 15, experience 10.
+  - It is normalised to the criteria a vacancy specifies, with a percentage breakdown (met, weight, contribution).
+  - It is **not** a trained model (no Random Forest), and the per-criterion contributions are not SHAP values.
+- **Privacy:**
+  - Resume text shown to employers is masked: name, e-mail, phone, address, links.
+  - Portfolio links are revealed only from Shortlisted onward.
+  - Privacy consent is recorded, and staff actions are written to an audit trail.
+- **Employers:**
+  - A company profile is required before posting; editing it sends the company back for verification.
+  - Vacancies need at least one required skill; editing a vacancy sends it back for approval.
+  - Applicants, inbox, feed posts.
+- **Career Center (Placement Officer / Admin):**
+  - Employer verification and vacancy approval. Only a Placement Officer can grant them, after review.
+  - Encoding companies and vacancies on an employer's behalf.
+  - Accounts, reports with CSV export, activity log, skills catalog, registrar roster upload, feed moderation, removal of C# sample data.
+- **Jay-Jay assistant:**
+  - Uses Google Gemini on the server; the key never reaches the browser.
+  - It answers in the language of the user's message.
+  - Each user's chat history is kept and can be cleared.
+  - Without `GEMINI_API_KEY` the assistant says it needs setup; replies are never faked.
 
-Email verification needs a mail server in production (`MAIL_MAILER=smtp`, `MAIL_HOST`, …). Locally the default
-`MAIL_MAILER=log` writes the verification link to `storage/logs/laravel.log`.
-
-## Database (thesis Figure 3)
-
-`users`, `job_seeker_profiles`, `resumes`, `job_postings`, `skills_ontology`, `resume_skills`, `job_skills`,
-`match_scores`, `job_applications`, plus `company_profiles` and `portfolio_items` from the panel revisions (+ Laravel's sessions/cache/jobs/personal_access_tokens).
-Embeddings are stored as JSON so the app runs on SQLite, MySQL or PostgreSQL. To use pgvector as in the
-thesis, change the two `embedding` columns to `vector(384)` in a PostgreSQL-only migration and move the
-cosine computation into SQL (`1 - (a <=> b)`).
-
-## Run locally
+## Quick start (local)
 
 ```bash
 composer install
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate --seed      # seeds the Skills Ontology; APP_ENV=local also seeds demo accounts
+```
+
+```bash
+cp .env.example .env && php artisan key:generate
+```
+
+```bash
+touch database/database.sqlite && php artisan migrate
+```
+
+```bash
+php artisan jobmatch:create-staff you@example.edu First Last --role=Admin
+```
+
+```bash
 php artisan serve
 ```
 
-Demo accounts (local only, password `Password123`): `seeker@jobmatch.test`, `employer@jobmatch.test`,
-`admin@jobmatch.test` (Career Center). Production administrators are created from the console only:
-
-```bash
-php artisan jobmatch:create-admin admin@yourdomain.ph "Platform Administrator"
-```
-
-`QUEUE_CONNECTION=sync` processes resumes during the upload request. For production set
-`QUEUE_CONNECTION=database` and run `php artisan queue:work`.
+The password is prompted for. On Windows, use `tools\setup-windows.ps1` (see `docs/DEPLOYMENT.md`). No demo accounts are created.
 
 ## Tests
 
@@ -64,24 +80,18 @@ php artisan jobmatch:create-admin admin@yourdomain.ph "Platform Administrator"
 php artisan test
 ```
 
-21 tests / 198 assertions. Covers: every panel revision, consent-gated registration + email verification, admin role cannot be self-registered, DOCX extraction + masking +
-alias→canonical skill mapping, rejection of unreadable files, ranking and Shapley sum, the full
-apply → interview request → candidate approval → unmask flow, role/ownership boundaries,
-vacancy approval, deactivation, every portal page rendering, and the API.
+Against PostgreSQL, use a separate, disposable database:
 
-## REST API
+```bash
+DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_DATABASE=jobmatch_test DB_USERNAME=postgres php vendor/bin/phpunit
+```
 
-| Method | Route | Auth |
-| --- | --- | --- |
-| POST | `/api/auth/token` (`email`, `password`, `device_name`) | — |
-| DELETE | `/api/auth/token` | token |
-| GET | `/api/jobs`, `/api/jobs/{id}` | — |
-| GET | `/api/me` | token |
-| GET | `/api/me/recommendations` | token (job seeker) |
+Results and what was tested by hand are in [`docs/TEST-REPORT.md`](docs/TEST-REPORT.md).
 
-## Not ported from the C# snapshot
+## Console commands
 
-Gemini "Jay-Jay" assistant, social feed, inbox/messaging, placement records, academic records,
-alumni directory, external job listings, profile photos, email verification and password reset.
-Several of these (placements, academic records, career office tools) are outside the thesis scope
-("Exclusion of School OJT and Institutional Reporting"). See `docs/ANALYSIS.md`.
+| Command | Purpose |
+|---|---|
+| `jobmatch:create-staff {email} {first} {last} --role=Admin\|PlacementOfficer` | Create a staff account (password prompted) |
+| `jobmatch:ensure-admin` | Docker/Render: create the first Admin from `ADMIN_*` variables if that account is missing |
+| `jobmatch:migration-check` | Read-only: row counts, password-hash formats, roles, active admins |
