@@ -287,7 +287,11 @@ Artisan::command('jobmatch:doctor {--json : Machine-readable output for the laun
         } else {
             $pending = ['(no migrations table)'];
         }
-        $add('migrations', ! $pending, $pending ? count($pending).' database update(s) not applied yet: run php artisan migrate.' : 'Database is up to date.');
+        $add('migrations', ! $pending, match (true) {
+            ! $pending => 'Database is up to date.',
+            ! $migrator->repositoryExists() => 'New database: tables have not been created yet (php artisan migrate).',
+            default => count($pending).' database update(s) not applied yet: run php artisan migrate.',
+        });
 
         if (Schema::hasTable('users')) {
             foreach ([User::ADMIN => 'admin', User::PLACEMENT_OFFICER => 'placement'] as $role => $id) {
