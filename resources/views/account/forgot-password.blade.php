@@ -26,6 +26,7 @@
 @else
     <div class="jm-verify-banner"><span class="jm-verify-icon" aria-hidden="true">{{ jm_icon('certificate') }}</span><div><strong>Secure password reset</strong><p>Use the latest six-digit code for <strong>{{ $email }}</strong>. Codes expire after 10 minutes.</p></div></div>
     @if (session('CodeSentNow'))<p class="csharp-alert success" role="status">If this email has an account, a code is on its way. A successful resend invalidates earlier codes.</p>@endif
+        @if (app()->environment('local') && config('mail.default') === 'log')<p class="csharp-alert" role="note">Local test mode: emails are not sent. To see the code, run <code>php artisan jobmatch:last-code</code> in the project folder.</p>@endif
     <p class="post-sub">Wait 60 seconds between requests. If a resend fails, you may still use the previous unexpired code. Check Spam if necessary.</p>
     <form method="post" action="/forgot-password" class="auth-form">@csrf
         <input type="hidden" name="Email" value="{{ $email }}">

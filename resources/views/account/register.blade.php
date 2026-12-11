@@ -58,6 +58,7 @@
                 <label class="jm-code-label" data-code-entry @if (! $codeRequested) hidden @endif>Email verification code<input id="VerificationCode" name="VerificationCode" class="jm-six-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="{{ $codeRequested ? 'one-time-code' : 'off' }}" @disabled(! $codeRequested) required></label>
                 <button type="button" class="button outline" data-send-code>{{ $codeRequested ? 'Resend code' : 'Send verification code' }}</button>
                 <small data-code-timer></small><noscript>Enable JavaScript to request your email verification code.</noscript>
+                @if (app()->environment('local') && config('mail.default') === 'log')<p class="csharp-alert" role="note">Local test mode: emails are not sent. To see the code, run <code>php artisan jobmatch:last-code</code> in the project folder.</p>@endif
                 <p class="jm-security-note">Never share your code. A successful resend invalidates previous codes.</p>
             </div>
             <div class="jm-register-actions"><a href="/login">Back to Login</a><button type="submit" class="button" data-create-account @disabled(! $codeRequested)>Create account →</button></div>
