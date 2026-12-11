@@ -34,7 +34,7 @@ class VerificationCodes
     {
         $address = strtolower(trim($email));
         $key = $this->key($address, $purpose);
-        $now = time();
+        $now = now()->getTimestamp();
 
         return DB::transaction(function () use ($address, $key, $now, $purpose) {
             DB::table('registration_codes')->where('issued', '<', $now - 86400)->delete();
@@ -74,7 +74,7 @@ class VerificationCodes
         return DB::transaction(function () use ($key, $id, $code) {
             $newest = DB::table('registration_codes')->where('email', $key)->where('used', false)
                 ->orderByDesc('issued')->orderByDesc('id')->lockForUpdate()->first();
-            if (! $newest || $newest->id !== $id || $newest->attempts >= self::ATTEMPTS || $newest->expires <= time()) {
+            if (! $newest || $newest->id !== $id || $newest->attempts >= self::ATTEMPTS || $newest->expires <= now()->getTimestamp()) {
                 return false;
             }
             $valid = hash_equals($newest->hash, $this->hash($id, $key, $code));
