@@ -174,4 +174,14 @@ class AccountSecurityTest extends TestCase
         $this->assertSame(['Networking'], $m['strengths']);
         $this->assertSame(['Linux'], $m['weaknesses']);
     }
+
+    public function test_error_pages_use_the_jobmatch_design(): void
+    {
+        $this->get('/no-such-page')->assertNotFound()->assertSee('Page not found | WCC JobMatchAI', false)->assertSee('Return home');
+        $this->actingAs($this->makeUser('Student'))->get('/staff')->assertForbidden()->assertSee('Your account does not have access to this page.');
+        $html = view('errors.500')->render();
+        $this->assertStringContainsString('We could not complete that request.', $html);
+        $this->assertStringContainsString('/css/jobmatch-current.css', $html);
+        $this->assertStringContainsString('JobMatchAI is being updated', view('errors.503')->render());
+    }
 }
