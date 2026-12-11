@@ -86,6 +86,15 @@ Alternatively, start once with `RUN_MIGRATIONS=true`.
 3. Run `php artisan jobmatch:create-staff you@school.edu First Last --role=Admin`.
 4. Start the site with `php artisan serve` (http://127.0.0.1:8000), or point a Laragon virtual host at `public\`.
 
+**Launcher (easiest).** Double-click `Start-JobMatchAI.bat` in the project folder. Each time it:
+- uses Laragon's PHP 8.3 even if another PHP (for example XAMPP) is first on PATH, and offers to enable missing extensions in php.ini (a backup is kept);
+- creates `.env`, the app key and the SQLite file when missing, and applies database updates (PostgreSQL only after you type `MIGRATE`);
+- logs in to the mail server without sending anything, and checks the Gemini key without a chat request; when either is missing or rejected it offers to set it up (Gmail App Password and Gemini key are typed into hidden prompts and written only to `.env`; the previous file is kept as `.env.backup`);
+- offers to create the Admin and Placement Officer accounts when none is active;
+- starts the site on port 8000 (or the next free port), opens the browser, and reuses a copy that is already running.
+
+`Setup-JobMatchAI.bat` opens a menu to change the Gmail sender or Gemini key, list or create staff accounts, reset a staff password (`jobmatch:reset-staff-password`), show the last code in test mode, or run the full check (`jobmatch:doctor`).
+
 ## Option D: Plain Linux server (Nginx or Apache + PHP-FPM)
 
 ```bash

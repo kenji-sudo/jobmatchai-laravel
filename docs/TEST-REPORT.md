@@ -16,7 +16,7 @@
 - Test accounts use `example.test` addresses. No real student, alumni or company data is stored in the repository or used in the evidence files.
 
 **Summary.**
-- The automated suite is **46 tests, 458 assertions, all passing on both SQLite and PostgreSQL** (`evidence/phpunit-sqlite.txt`, `evidence/phpunit-pgsql.txt`).
+- The automated suite is **50 tests, 480 assertions, all passing on both SQLite and PostgreSQL** (`evidence/phpunit-sqlite.txt`, `evidence/phpunit-pgsql.txt`).
 - Every runtime check listed below passed.
 - Known gaps are in section F.
 
@@ -93,14 +93,16 @@
 | ID | Feature | Expected | Actual | Result | Evidence | Issue |
 |---|---|---|---|---|---|---|
 | T-DB-01 | Fresh install on PostgreSQL | Migrations run | 4 migrations, no errors | Pass | Runtime: `evidence/docker-run.txt`; suite on PostgreSQL | — |
-| T-DB-02 | Full suite on PostgreSQL | All pass | 46/46 | Pass | `evidence/phpunit-pgsql.txt` | — |
+| T-DB-02 | Full suite on PostgreSQL | All pass | 50/50 | Pass | `evidence/phpunit-pgsql.txt` | — |
 | T-DB-03 | Migrate onto the C# schema | The 29 C# tables keep schema and rows; only 10 Laravel tables added | Schema and row counts unchanged; 10 tables added | Pass | Runtime: `evidence/pg-migration-rehearsal.txt` | — |
 | T-DB-04 | C# accounts after migration | Sign in over HTTP with existing passwords; wrong password refused | As expected (Student and Placement Officer); hashes unchanged | Pass | Runtime: `evidence/pg-migration-rehearsal.txt` | — |
 | T-DB-05 | Backup, rehearsal, apply, rollback tool | Checksummed backup; rehearsal refuses an existing DB; apply needs `APPLY`; rollback restores exactly | As expected; the rollback removed the Laravel tables and a row written after the backup | Pass | Runtime: `evidence/pg-migration-rehearsal.txt` | Hardened during testing: a failed dump no longer leaves a file; dumps without a checksum or unreadable dumps are refused |
 | T-DEP-01 | Docker image | Builds; PostgreSQL driver and sodium present; migrations on request; first Admin bootstrap; staff pages 200 | As expected | Pass | Runtime: `evidence/docker-run.txt` | Dev package cache had leaked into local builds; fixed in `.dockerignore`. Base images came from a mirror because Docker Hub rate-limited this sandbox. |
 | T-DEP-02 | Admin bootstrap safety | Existing account never changed; weak password refused | As expected | Pass | Runtime (11 Dec, scratch DB) | — |
 | T-DEP-04 | Release package `JobMatchAI-Laravel-Final.zip` | Contains no `.env`, `vendor/`, database files, backups or real personal data; installs with the README quick start | 638 tracked files only (`git archive`); a fresh copy ran `composer install`, `key:generate`, `migrate`, all 46 tests passed, pages answered 200 | Pass | Runtime, 11 Dec | Found during this check and fixed: an empty `tests/Unit` suite in `phpunit.xml` stopped the tests on a fresh copy |
-| T-DEP-03 | Windows/Laragon script | Sets up the app on Windows | — | **Not tested** | Static review of `tools/setup-windows.ps1` | No Windows machine available |
+| T-DEP-03 | Windows/Laragon setup script | Sets up the app on Windows | Ran on a team member's Windows PC with Laragon PHP 8.3: "Check passed", "Done" | Pass (reported by the team, screenshot) | `tools/setup-windows.ps1` | Found on that PC: XAMPP PHP 8.2 was first on PATH, and `zip` was disabled in php.ini. The launcher (T-DEP-05) now handles both. |
+| T-DEP-05 | Windows launcher `Start-JobMatchAI.bat` / `Setup-JobMatchAI.bat` (`tools/start-jobmatchai.ps1`) | Picks Laragon PHP 8.3; enables missing PHP extensions; creates `.env`, key and SQLite file; applies database updates (PostgreSQL only after typing `MIGRATE`); checks mail login and the Gemini key; offers Gmail/Gemini setup and staff accounts; starts on 8000 or the next free port; reuses a running copy | On a fresh copy: `.env`, key, database, migrations and storage link created; Gmail and Gemini setup wrote one line per setting, kept `.env.backup`, wrote no BOM, removed spaces from the app password; failed mail and Gemini checks were reported with the reason; port 8000 busy → started on 8001 and `/health` answered; running copy detected; setup menu worked | Pass on PowerShell 7.4 (Linux) | Runtime, 11 Dec, scratch copy | **Not run on Windows PowerShell 5.1** (no Windows machine). Hidden password prompts and the staff-account prompts need a real console; they were checked separately (`create-staff`, `reset-staff-password`). |
+| T-DEP-06 | Launcher commands `jobmatch:doctor`, `jobmatch:mail-test --connect`, `jobmatch:gemini-test --quick`, `jobmatch:reset-staff-password`, `jobmatch:last-code` | Report what is missing without printing secrets; reset only staff passwords, with strength check | As expected | Pass | Automated: `ConsoleCommandsTest` (4 tests); mail login against a local SMTP server; Gemini key check against Google with a fake key (HTTP 400 reported) | — |
 | T-UI-01 | Every navigation link, all roles | No 4xx/5xx, no console errors | 88 links, none | Pass | Runtime: `evidence/ui-crawl.txt` | — |
 | T-UI-02 | Phone layout | No horizontal scrolling | 0 px overflow on 5 pages | Pass | Runtime: `evidence/ui-crawl.txt`, `evidence/screenshots/m_*.jpg` | The floating Jay-Jay button can cover list edges (original C# design) |
 | T-UI-03 | Error pages in WCC design | 403/404/419/429/500/503 styled | As expected | Pass | Automated: `test_error_pages_use_the_jobmatch_design`; `evidence/screenshots/err-404.jpg` | Missing before; found during the route comparison |
@@ -111,11 +113,11 @@
 | Item | Reason | How to test it |
 |---|---|---|
 | Live Gemini replies (Jay-Jay, screening checklist) | No API key in the development environment | Set `GEMINI_API_KEY` on the server; send one message in English and one in Filipino |
-| Real e-mail delivery | Tests use Laravel's fake mailer | Set SMTP `MAIL_*`; register a test address |
+| Real e-mail delivery from this sandbox | Gmail SMTP is blocked by the sandbox network | On the team's Windows PC, `php artisan jobmatch:mail-test` through Gmail reported "Sent" (screenshot from the team); register a test address to confirm the code arrives |
 | Presidio masking driver | No Presidio service available | Deploy Presidio; set `PII_DRIVER=presidio` |
 | Real production data | Not available | Follow `DATA-MIGRATION.md` on a copy |
 | OpenStreetMap embed, Remotive listings | Blocked by this sandbox's network policy | Open `/about` and `/jobs` on a normal host |
-| Windows/Laragon script | No Windows machine | Run `tools\setup-windows.ps1` in Laragon |
+| Launcher on Windows PowerShell 5.1 | No Windows machine | Double-click `Start-JobMatchAI.bat` in Laragon's project folder |
 | This branch on Render | Not deployed; the live site runs `main` | Merge after review; Render redeploys |
 | Load/performance | Out of scope of this migration | — |
 

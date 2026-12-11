@@ -165,7 +165,7 @@ Artisan::command('jobmatch:last-code {email? : Show only codes sent to this addr
 })->purpose('Local testing: show the latest verification codes written to the mail log');
 
 // Sends one test e-mail with the current MAIL_* settings and prints the mail server's own error if it fails.
-Artisan::command('jobmatch:mail-test {to : Address that should receive the test e-mail}', function (string $to) {
+Artisan::command('jobmatch:mail-test {to? : Address that should receive the test e-mail} {--connect : Only log in to the mail server; send nothing}', function (?string $to = null) {
     $mailer = (string) config('mail.default');
     $cfg = config("mail.mailers.{$mailer}", []);
     $this->line("Mailer: {$mailer}".(isset($cfg['host']) ? "  Host: {$cfg['host']}:{$cfg['port']}" : '').'  From: '.config('mail.from.address'));
@@ -174,12 +174,27 @@ Artisan::command('jobmatch:mail-test {to : Address that should receive the test 
 
         return 1;
     }
+    if (! $this->option('connect') && blank($to)) {
+        $this->error('Give the address that should receive the test e-mail, or use --connect.');
+
+        return 1;
+    }
     try {
+        if ($this->option('connect')) {
+            $transport = Illuminate\Support\Facades\Mail::mailer()->getSymfonyTransport();
+            if (method_exists($transport, 'start')) {
+                $transport->start();
+                $transport->stop();
+            }
+            $this->info('Mail server login works.');
+
+            return 0;
+        }
         Illuminate\Support\Facades\Mail::raw('This is a JobMatchAI test e-mail. If you can read it, verification codes can be delivered.', function ($m) use ($to) {
             $m->to($to)->subject('JobMatchAI test e-mail');
         });
     } catch (\Throwable $e) {
-        $this->error('Sending failed: '.$e->getMessage());
+        $this->error(($this->option('connect') ? 'Mail server check failed: ' : 'Sending failed: ').$e->getMessage());
         $msg = $e->getMessage();
         if (str_contains($msg, '535') || stripos($msg, 'Username and Password not accepted') !== false) {
             $this->line('Gmail refused the login: use a 16-character App Password (2-Step Verification must be on), not the normal Gmail password.');
@@ -195,3 +210,151 @@ Artisan::command('jobmatch:mail-test {to : Address that should receive the test 
 
     return 0;
 })->purpose('Send one test e-mail to check the MAIL_* settings');
+
+// Sends one short question to Gemini with the server's key and reports the result (the key is never printed).
+Artisan::command('jobmatch:gemini-test {--quick : Only check that Google accepts the key and model (no chat request)}', function () {
+    $gemini = app(App\Services\AI\Gemini::class);
+    $this->line('Model: '.config('jobmatch.gemini.model'));
+    if (! $gemini->configured()) {
+        $this->error('GEMINI_API_KEY is not set in .env. Get a key at https://aistudio.google.com/apikey, put it in .env, then run php artisan config:clear.');
+
+        return 1;
+    }
+    if ($this->option('quick')) {
+        try {
+            $r = Illuminate\Support\Facades\Http::withHeaders(['x-goog-api-key' => (string) config('jobmatch.gemini.api_key')])->timeout(15)->acceptJson()
+                ->get('https://generativelanguage.googleapis.com/v1beta/models/'.config('jobmatch.gemini.model'));
+        } catch (\Throwable $e) {
+            $this->error('Could not reach Gemini: '.Illuminate\Support\Str::limit($e->getMessage(), 200));
+
+            return 1;
+        }
+        if ($r->successful()) {
+            $this->info('Gemini key accepted.');
+
+            return 0;
+        }
+        $this->error(match ($r->status()) {
+            400, 401, 403 => 'Gemini rejected the key (HTTP '.$r->status().'). Create a new key at https://aistudio.google.com/apikey.',
+            404 => 'Gemini model not found (HTTP 404). Check GEMINI_MODEL in .env.',
+            429 => 'Gemini quota reached (HTTP 429). Try again later.',
+            default => 'Gemini answered HTTP '.$r->status().'.',
+        });
+
+        return 1;
+    }
+    try {
+        $reply = $gemini->reply([['role' => 'user', 'text' => 'Reply with one short sentence: are you working?']]);
+    } catch (App\Services\AI\GeminiException $e) {
+        $this->error('Gemini test failed: '.$e->getMessage());
+
+        return 1;
+    } catch (\Throwable $e) {
+        $this->error('Could not reach Gemini: '.$e->getMessage());
+        $this->line('Check the internet connection, firewall/antivirus, and curl.cainfo/openssl.cafile in php.ini.');
+
+        return 1;
+    }
+    $this->info('Gemini works. Jay-Jay replied: '.Illuminate\Support\Str::limit(trim($reply), 160));
+
+    return 0;
+})->purpose('Check that the Jay-Jay assistant can reach Gemini with the configured key');
+
+// Read-only health check used by Start-JobMatchAI.bat. Prints what is missing and how to fix it.
+Artisan::command('jobmatch:doctor {--json : Machine-readable output for the launcher}', function () {
+    $checks = [];
+    $add = function (string $id, bool $ok, string $message) use (&$checks) {
+        $checks[] = compact('id', 'ok', 'message');
+    };
+
+    $add('app_key', filled(config('app.key')), filled(config('app.key')) ? 'Application key is set.' : 'APP_KEY is empty: run php artisan key:generate.');
+
+    $dbOk = false;
+    try {
+        DB::connection()->getPdo();
+        $dbOk = true;
+        $add('database', true, 'Database connection works ('.config('database.default').').');
+    } catch (\Throwable $e) {
+        $add('database', false, 'Cannot open the database ('.config('database.default').'): '.Illuminate\Support\Str::limit($e->getMessage(), 160));
+    }
+
+    if ($dbOk) {
+        $migrator = app('migrator');
+        $pending = [];
+        if ($migrator->repositoryExists()) {
+            $ran = $migrator->getRepository()->getRan();
+            $pending = array_diff(array_keys($migrator->getMigrationFiles(database_path('migrations'))), $ran);
+        } else {
+            $pending = ['(no migrations table)'];
+        }
+        $add('migrations', ! $pending, $pending ? count($pending).' database update(s) not applied yet: run php artisan migrate.' : 'Database is up to date.');
+
+        if (Schema::hasTable('users')) {
+            foreach ([User::ADMIN => 'admin', User::PLACEMENT_OFFICER => 'placement'] as $role => $id) {
+                $n = DB::table('users')->where('role', $role)->where('is_active', true)->count();
+                $add($id, $n > 0, $n > 0 ? "{$n} active {$role} account(s)." : "No active {$role} account: run php artisan jobmatch:create-staff <email> <first> <last> --role={$role}.");
+            }
+        }
+    }
+
+    $mailer = (string) config('mail.default');
+    $cfg = (array) config("mail.mailers.{$mailer}", []);
+    $blank = fn ($v) => in_array(strtolower(trim((string) $v)), ['', 'null'], true);
+    if (in_array($mailer, ['log', 'array'], true)) {
+        $mailOk = false;
+        $mailMsg = 'E-mail is in test mode (MAIL_MAILER='.$mailer.'): verification codes are not sent to inboxes.';
+    } elseif ($mailer === 'smtp' && ($blank($cfg['host'] ?? '') || $blank($cfg['username'] ?? '') || $blank($cfg['password'] ?? ''))) {
+        $mailOk = false;
+        $mailMsg = 'SMTP is selected but MAIL_HOST, MAIL_USERNAME or MAIL_PASSWORD is empty.';
+    } else {
+        $mailOk = true;
+        $mailMsg = 'E-mail sender: '.$mailer.(isset($cfg['host']) ? ' via '.$cfg['host'] : '').' from '.config('mail.from.address').'.';
+    }
+    $add('mail', $mailOk, $mailMsg);
+
+    $geminiOk = app(App\Services\AI\Gemini::class)->configured();
+    $add('gemini', $geminiOk, $geminiOk ? 'Gemini key is set (model '.config('jobmatch.gemini.model').').' : 'GEMINI_API_KEY is empty: the Jay-Jay assistant cannot answer.');
+
+    $canWrite = fn (string $dir) => is_dir($dir) ? is_writable($dir) : is_writable(dirname($dir));
+    $writable = $canWrite(storage_path('logs')) && $canWrite(storage_path('framework/sessions'));
+    $add('storage', $writable, $writable ? 'storage/ is writable.' : 'storage/logs or storage/framework/sessions is not writable.');
+    $add('storage_link', is_link(public_path('storage')) || is_dir(public_path('storage')), is_link(public_path('storage')) || is_dir(public_path('storage')) ? 'public/storage link exists.' : 'public/storage link is missing: run php artisan storage:link.');
+
+    if ($this->option('json')) {
+        $this->line(json_encode(['checks' => $checks], JSON_UNESCAPED_SLASHES));
+    } else {
+        foreach ($checks as $c) {
+            $c['ok'] ? $this->info('[OK]   '.$c['message']) : $this->warn('[FIX]  '.$c['message']);
+        }
+    }
+
+    return collect($checks)->every('ok') ? 0 : 1;
+})->purpose('Check database, e-mail, Gemini and staff accounts (read-only)');
+
+// Sets a new password for an Admin or Placement Officer account (they cannot use Forgot password).
+Artisan::command('jobmatch:reset-staff-password {email}', function (string $email) {
+    $user = User::whereRaw('lower(email) = ?', [strtolower(trim($email))])->whereIn('role', [User::ADMIN, User::PLACEMENT_OFFICER])->first();
+    if (! $user) {
+        $this->error("No Admin or Placement Officer account uses {$email}.");
+
+        return 1;
+    }
+    $password = (string) $this->secret('New password (at least 12 characters, letters and numbers; hidden while you type)');
+    if ($password !== (string) $this->secret('Type the same password again')) {
+        $this->error('The two passwords do not match; nothing was changed.');
+
+        return 1;
+    }
+    $v = Validator::make(['password' => $password], ['password' => ['required', Password::min(12)->letters()->numbers()]]);
+    if ($v->fails()) {
+        foreach ($v->errors()->all() as $m) {
+            $this->error($m);
+        }
+
+        return 1;
+    }
+    $user->forceFill(['password_hash' => app(CSharpPasswordHasher::class)->hash($password), 'is_active' => true])->save();
+    $this->info("Password changed for {$user->email} ({$user->role}).");
+
+    return 0;
+})->purpose('Set a new password for an Admin or Placement Officer account');
