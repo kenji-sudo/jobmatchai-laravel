@@ -1,4 +1,6 @@
-# Render Blueprint: New → Blueprint → pick this repository. Uses the Dockerfile in the repository root.
+# Render Blueprint: New -> Blueprint -> pick this repository. Uses the Dockerfile in the repository root.
+# The free plan has no persistent disk: with SQLite every redeploy starts with an empty database.
+# For real users, use PostgreSQL (DB_CONNECTION=pgsql + DB_URL) and read docs/DEPLOYMENT.md first.
 services:
   - type: web
     name: jobmatchai-laravel
@@ -8,12 +10,14 @@ services:
     healthCheckPath: /up
     envVars:
       - key: APP_URL
-        sync: false            # set to your https://<name>.onrender.com address after the first deploy
-      - key: SEED_DEMO
-        value: "true"          # demo accounts for the defense; set to "false" for real users
-      - key: ADMIN_EMAIL
+        sync: false            # your https://<name>.onrender.com address
+      - key: ADMIN_EMAIL       # first administrator, created only if missing
         sync: false
-      - key: ADMIN_PASSWORD
+      - key: ADMIN_PASSWORD    # remove after the first successful start
+        sync: false
+      - key: GEMINI_API_KEY    # Jay-Jay assistant; stays on the server
         sync: false
       - key: MAIL_MAILER
-        value: log             # change to smtp and add MAIL_* for real registration emails
+        value: log             # set smtp + MAIL_* so registration codes and password resets are delivered
+      - key: JOBMATCH_ALLOW_LOG_MAIL
+        value: "false"

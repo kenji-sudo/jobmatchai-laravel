@@ -1,5 +1,6 @@
-# JobMatchAI (Laravel) production image: PHP 8.3 + Apache, SQLite on a persistent volume.
-# Build in the cloud with:  az acr build -r <registry> -t jobmatch-laravel:latest .
+# JobMatchAI (Laravel) production image: PHP 8.3 + Apache.
+# Database: PostgreSQL (recommended; the C# schema) or SQLite on a persistent volume (small demos).
+# Build:  docker build -t jobmatchai-laravel .   (see docs/DEPLOYMENT.md)
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
@@ -9,8 +10,9 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scr
 
 FROM php:8.3-apache AS app
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libzip-dev unzip \
- && docker-php-ext-install zip opcache \
+ && apt-get install -y --no-install-recommends libzip-dev libpq-dev unzip \
+ && docker-php-ext-install zip opcache pdo_pgsql \
+ && apt-get purge -y libpq-dev && apt-get install -y --no-install-recommends libpq5 \
  && apt-get purge -y --auto-remove && rm -rf /var/lib/apt/lists/* \
  && a2enmod rewrite headers
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
