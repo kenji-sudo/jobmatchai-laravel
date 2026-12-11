@@ -72,7 +72,7 @@ php artisan jobmatch:create-staff you@example.edu First Last --role=Admin
 php artisan serve
 ```
 
-The password is prompted for. On Windows, use `tools\setup-windows.ps1` (see `docs/DEPLOYMENT.md`). No demo accounts are created.
+The password is prompted for. On Windows, use `tools\setup-windows.ps1` (see `docs/DEPLOYMENT.md`). No demo accounts are created. To open it afterwards, double-click `Start-JobMatchAI.bat` (uses Laragon PHP 8.3, starts the site on http://127.0.0.1:8000 and opens the browser; close its window to stop).
 
 ## Tests
 
