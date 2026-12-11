@@ -10,3 +10,6 @@ body.stitch-ui{background:#edf3fa;color:#142d4b}.stitch-ui .site-header{border-t
 .jm-company-trust{display:inline-flex;align-items:center;border:1px solid #acd6c8;border-radius:999px;padding:.24rem .62rem;background:#e8f6f0;color:#145c49;font-size:.78rem;font-weight:700;vertical-align:middle}
 .jm-career-filter form{display:flex;flex-wrap:wrap;align-items:end;gap:1rem}.jm-career-filter form label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.jm-career-filter input[type=checkbox]{width:auto;min-height:0}.jm-career-filter select{min-width:12rem}
 .jobs-search{flex-wrap:wrap;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}.jobs-search>*{min-width:0}
+
+/* Register: label text and inputs line up in side-by-side fields (Password has an eye button wrapper). */
+.jm-new-register-form label{align-content:start}.jm-new-register-form .jm-label-text{display:block;line-height:19px}.jm-new-register-form .jm-password-wrap input{display:block}.jm-new-register-form label>:is(input,select,.jm-password-wrap){margin-top:0}
